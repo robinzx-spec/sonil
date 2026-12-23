@@ -428,8 +428,9 @@ section[id], div[id="guidelines"], div[id="checklist"] { scroll-margin-top: calc
   .contributor-cta { flex-direction: column; align-items: flex-start; padding: 24px; }
   .status-note { padding: 20px; }
   .standard-grid { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
-  .standard-item { border-left: 0; padding: 0 0 0 16px; border-left: 2px solid var(--line); }
-  .standard-item:first-child { border-left: 2px solid var(--line); padding-left: 16px; }
+  .standard-item,
+  .standard-item:first-child,
+  .standard-item:nth-child(3) { border-left: 2px solid var(--line); padding: 0 0 0 16px; }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions .btn { width: 100%; }
   .hero-badges li { font-size: 0.75rem; padding: 6px 11px; }
