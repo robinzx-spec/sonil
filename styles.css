@@ -158,6 +158,7 @@ html[data-lang="en"] .t-ko { display: none !important; }
   font-size: 0.78rem; font-weight: 700; letter-spacing: 0.07em;
   text-transform: uppercase; color: var(--muted); line-height: 1.5;
 }
+.eyebrow .t-ko, .eyebrow .t-en { flex: 1 1 0; min-width: 0; }
 .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
 .eyebrow-num { color: var(--accent); font-variant-numeric: tabular-nums; }
 
