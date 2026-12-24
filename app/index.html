@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SONIL — 손일</title>
+<meta name="description" content="손일(SONIL) POV 촬영 미션 앱 — 집안일을 1인칭으로 찍고, 촬영 코치로 품질을 지키고, 승인되면 정산받아요. 모든 분석과 기록은 기기 안에서만 처리돼요.">
+<meta name="theme-color" content="#09090B">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="손일">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<div class="device" id="device">
+<div class="app" id="app" data-tab="missions">
+
+  <main class="view" id="view">
+
+    <!-- ============================================================ 미션 -->
+    <section class="tab-panel" id="tab-missions" data-panel="missions" aria-label="미션">
+      <header class="topbar">
+        <div class="brand"><span class="brand-word">SONIL</span><span class="brand-sub">손일</span></div>
+        <button type="button" class="status-pill" id="devicePill" data-tone="good" aria-label="내 기기 호환성 확인">
+          <span class="pill-dot" aria-hidden="true"></span><span id="devicePillText">초광각 지원 확인</span>
+        </button>
+      </header>
+
+      <div class="view-pad">
+        <section class="card month-card" aria-label="이번 달 진행 현황">
+          <div class="month-head">
+            <span class="eyebrow">이번 달</span>
+            <span class="month-goal">월 목표 50시간 · 500,000원</span>
+          </div>
+          <div class="month-figures">
+            <div class="month-main">
+              <b id="monthMin">0분</b><small id="monthMinGoal">/ 50시간</small>
+            </div>
+            <div class="month-side">
+              <span id="monthWon">0원</span>
+              <b id="monthPct">0%</b>
+            </div>
+          </div>
+          <div class="bar"><div class="bar-fill" id="monthBar"></div></div>
+          <p class="month-foot" id="monthFoot">승인된 촬영 시간만 쌓여요.</p>
+        </section>
+
+        <section class="card milestone" id="milestoneCard" aria-label="헤드마운트 환급 마일스톤">
+          <div class="ms-head">
+            <span class="ms-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5a7.5 7.5 0 0 1 15 0"/><rect x="8.8" y="11.4" width="6.4" height="6.2" rx="2"/><path d="M12 17.6v3"/></svg>
+            </span>
+            <div class="ms-copy">
+              <b>승인 60분 달성 시 헤드마운트 10,000원 환급</b>
+              <span id="milestoneSub">15분 / 60분 · 45분 남았어요</span>
+            </div>
+            <span class="ms-badge" id="milestoneBadge">진행 중</span>
+          </div>
+          <div class="bar"><div class="bar-fill" id="milestoneBar"></div></div>
+          <div class="ms-foot"><span>0분</span><span>60분</span></div>
+        </section>
+
+        <div class="filter-row" id="missionFilters" role="group" aria-label="미션 분류">
+          <button type="button" class="chip-btn" data-filter="all" aria-pressed="true">전체</button>
+          <button type="button" class="chip-btn" data-filter="집안일" aria-pressed="false">집안일</button>
+          <button type="button" class="chip-btn" data-filter="주방·요리" aria-pressed="false">주방·요리</button>
+          <button type="button" class="chip-btn" data-filter="정리·세탁" aria-pressed="false">정리·세탁</button>
+          <button type="button" class="chip-btn" data-filter="고단가" aria-pressed="false">고단가</button>
+        </div>
+
+        <div class="section-head">
+          <h2>오늘 할 집안일</h2>
+          <span class="section-count" id="missionCount">8개</span>
+        </div>
+        <div class="mission-list" id="missionList"></div>
+        <p class="footnote">시간당 10,000원 기준 · 고단가 미션은 시간당 12,000원 기준이에요. 금액은 모두 데모 시뮬레이션이에요.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ 촬영 -->
+    <section class="tab-panel" id="tab-capture" data-panel="capture" aria-label="촬영">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title">촬영</h1>
+          <p class="page-sub">찍는 동안, 반려될 이유를 바로 알려줘요.</p>
+        </div>
+      </header>
+
+      <div class="view-pad">
+        <button type="button" class="card mission-ctx" id="captureMission" aria-label="지금 찍을 미션 바꾸기">
+          <span class="ctx-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h7A2.5 2.5 0 0 1 16 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 15.5v-7Z"/><path d="m16 10.2 4-2.2v8l-4-2.2"/></svg>
+          </span>
+          <span class="ctx-main">
+            <span class="ctx-label">지금 찍을 미션</span>
+            <b class="ctx-title" id="captureMissionName">설거지</b>
+            <span class="ctx-sub" id="captureMissionSub">목표 15:00 · 예상 정산 2,500원</span>
+          </span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg>
+        </button>
+
+        <ul class="feature-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l3.6-3.6"/><circle cx="12" cy="17" r="1.2" fill="currentColor" stroke="none"/></svg>
+            <span>조명 · 흔들림 · 구도 · 선명도 4가지 실시간 점검</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8.2a3.5 3.5 0 0 1 7 0V11"/></svg>
+            <span>영상은 기기 밖으로 전송되지 않아요 — 100% 로컬</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.5h3l4.5-3.5v12L8 14.5H5a1.5 1.5 0 0 1-1.5-1.5v-2A1.5 1.5 0 0 1 5 9.5Z"/><path d="M16 9.2a4 4 0 0 1 0 5.6"/><path d="M18.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+            <span>차임 · 음성 · 무음, 원하는 방식으로만 알림</span>
+          </li>
+        </ul>
+
+        <div class="card settings" aria-label="촬영 설정">
+          <div class="set-row">
+            <div class="set-head">
+              <span class="set-label">목표 촬영 시간</span>
+              <div class="seg seg-goal" role="group" aria-label="목표 촬영 시간 선택">
+                <button type="button" class="seg-btn goal-chip" data-goal="5" aria-pressed="false">5분</button>
+                <button type="button" class="seg-btn goal-chip" data-goal="10" aria-pressed="false">10분</button>
+                <button type="button" class="seg-btn goal-chip" data-goal="15" aria-pressed="true">15분</button>
+                <button type="button" class="seg-btn goal-chip" data-goal="20" aria-pressed="false">20분</button>
+              </div>
+            </div>
+          </div>
+          <div class="set-row">
+            <div class="set-head">
+              <span class="set-label">흔들림 감도</span>
+              <div class="seg" role="group" aria-label="흔들림 감도 모드 선택">
+                <button type="button" class="seg-btn mode-chip" data-sens="housework" aria-pressed="true">집안일 기본</button>
+                <button type="button" class="seg-btn mode-chip" data-sens="precise" aria-pressed="false">꼼꼼 모드</button>
+              </div>
+            </div>
+            <p id="homeModeHint" class="set-hint">3초 이상 크게 흔들릴 때만 알려요.</p>
+          </div>
+          <div class="set-row">
+            <div class="set-head">
+              <span class="set-label">오디오 안내</span>
+              <div class="seg" role="group" aria-label="오디오 안내 모드 선택">
+                <button type="button" class="seg-btn audio-chip" data-audio="chime" aria-pressed="true">차임</button>
+                <button type="button" class="seg-btn audio-chip" data-audio="voice" aria-pressed="false">음성</button>
+                <button type="button" class="seg-btn audio-chip" data-audio="silent" aria-pressed="false">무음</button>
+              </div>
+            </div>
+            <p id="homeAudioHint" class="set-hint">부드러운 차임으로만 알려요. 목소리가 부담스러우면 추천해요.</p>
+          </div>
+        </div>
+
+        <div class="home-actions">
+          <button type="button" id="btnStartCam" class="btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h7A2.5 2.5 0 0 1 16 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 15.5v-7Z"/><path d="m16 10.2 4-2.2v8l-4-2.2"/></svg>
+            <span id="btnStartCamLabel">카메라로 촬영 시작</span>
+          </button>
+          <button type="button" id="btnStartDemo" class="btn-secondary">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6Z"/></svg>
+            <span>데모 시뮬레이션으로 체험</span>
+          </button>
+        </div>
+
+        <div id="homeError" class="error-box" role="alert"></div>
+        <p class="note">카메라 영상은 분석에만 쓰이고 저장·업로드되지 않아요. Pickle 앱 안에서는 데모로 체험할 수 있어요.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ 제출 -->
+    <section class="tab-panel" id="tab-submissions" data-panel="submissions" aria-label="제출">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title">제출</h1>
+          <p class="page-sub">검수 상태와 품질 리포트를 한곳에서 확인해요.</p>
+        </div>
+      </header>
+
+      <div class="view-pad">
+        <div class="stat-grid" id="subSummary" role="group" aria-label="검수 상태 요약">
+          <button type="button" class="stat" data-filter="all" aria-pressed="true"><span>전체</span><b id="subCountAll">0</b></button>
+          <button type="button" class="stat" data-filter="pending" aria-pressed="false"><span>검수 대기</span><b id="subCountPending">0</b></button>
+          <button type="button" class="stat" data-filter="approved" aria-pressed="false"><span>승인 완료</span><b id="subCountApproved">0</b></button>
+          <button type="button" class="stat" data-filter="needs_fix" aria-pressed="false"><span>보완 필요</span><b id="subCountFix">0</b></button>
+        </div>
+
+        <div class="filter-row filter-quiet" id="subFilters" role="group" aria-label="제출 필터">
+          <button type="button" class="chip-btn" data-filter="all" aria-pressed="true">전체</button>
+          <button type="button" class="chip-btn" data-filter="pending" aria-pressed="false">검수 대기</button>
+          <button type="button" class="chip-btn" data-filter="approved" aria-pressed="false">승인 완료</button>
+          <button type="button" class="chip-btn" data-filter="needs_fix" aria-pressed="false">보완 필요</button>
+        </div>
+
+        <div class="sub-list" id="submissionList"></div>
+        <p class="footnote">검수 상태와 정산은 이 기기 안에서 도는 로컬 데모예요. ‘데모 예시’ 표시가 붙은 건은 처음부터 들어 있는 샘플이에요.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ 수익 -->
+    <section class="tab-panel" id="tab-earnings" data-panel="earnings" aria-label="수익">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title">수익</h1>
+          <p class="page-sub">승인된 시간만큼 차곡차곡 쌓여요.</p>
+        </div>
+      </header>
+
+      <div class="view-pad">
+        <section class="card earn-hero" aria-label="출금 가능 잔액">
+          <span class="eyebrow">출금 가능 잔액</span>
+          <div class="earn-balance"><span id="earnBalance">0</span><small>원</small></div>
+          <div class="earn-split">
+            <div><span>승인 대기 금액</span><b id="earnPending">0원</b></div>
+            <div><span>누적 승인 시간</span><b id="earnApprovedMin">0분</b></div>
+          </div>
+        </section>
+
+        <section class="card goal-card" aria-label="월간 목표">
+          <div class="goal-head">
+            <span class="eyebrow">월간 목표</span>
+            <b id="earnGoalPct">0%</b>
+          </div>
+          <div class="goal-line"><span>50시간 · 500,000원</span><span id="earnGoalNow">0분 · 0원</span></div>
+          <div class="bar"><div class="bar-fill" id="earnGoalBar"></div></div>
+        </section>
+
+        <section class="card chart-card" aria-label="주간 촬영 시간">
+          <div class="chart-head">
+            <span class="eyebrow">주간 촬영 시간</span>
+            <span class="chart-total" id="weekTotal">이번 주 0분</span>
+          </div>
+          <div id="weekChart" class="week-chart"></div>
+        </section>
+
+        <section class="card withdraw-card" id="withdrawCard" aria-label="정산 · 출금">
+          <div class="wd-head">
+            <span class="eyebrow">정산 · 출금</span>
+            <span class="wd-min">최소 출금 25,000원</span>
+          </div>
+          <div class="wd-progress">
+            <div class="bar"><div class="bar-fill" id="wdBar"></div></div>
+            <span id="wdHint">25,000원까지 22,500원 남았어요</span>
+          </div>
+
+          <div class="acct-box" id="acctBox">
+            <div class="acct-head">
+              <span class="set-label">받을 계좌</span>
+              <button type="button" class="link-btn" id="acctEditBtn" hidden>변경</button>
+            </div>
+            <div class="acct-form" id="acctForm">
+              <div class="acct-row">
+                <label class="field">
+                  <span>은행</span>
+                  <select id="acctBank" aria-label="은행 선택">
+                    <option value="">선택</option>
+                    <option value="국민">국민</option>
+                    <option value="신한">신한</option>
+                    <option value="우리">우리</option>
+                    <option value="하나">하나</option>
+                    <option value="농협">농협</option>
+                    <option value="기업">기업</option>
+                    <option value="카카오뱅크">카카오뱅크</option>
+                    <option value="토스뱅크">토스뱅크</option>
+                  </select>
+                </label>
+                <label class="field field-grow">
+                  <span>계좌번호</span>
+                  <input id="acctNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="숫자만 입력" aria-label="계좌번호">
+                </label>
+              </div>
+              <div class="acct-row">
+                <label class="field field-grow">
+                  <span>예금주</span>
+                  <input id="acctHolder" type="text" autocomplete="off" placeholder="이름" aria-label="예금주">
+                </label>
+                <button type="button" class="btn-small" id="acctSaveBtn">계좌 저장</button>
+              </div>
+            </div>
+            <div class="acct-saved" id="acctSaved" hidden>
+              <div><b id="acctSavedText">국민 123456 ****</b><span>이 기기에만 저장돼요</span></div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary btn-withdraw" id="withdrawBtn" disabled>출금 요청 (데모)</button>
+          <p class="wd-note">데모예요 — 실제 계좌로 송금되지 않아요. 계좌 정보는 이 기기 안에만 저장돼요.</p>
+        </section>
+
+        <div class="section-head"><h2>적립 · 출금 내역</h2></div>
+        <div class="tx-list" id="txList"></div>
+        <p class="footnote">모든 금액·정산·검수 상태는 로컬 시뮬레이션 데모예요. 실제 지급을 약속하지 않아요.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ 내 정보 -->
+    <section class="tab-panel" id="tab-profile" data-panel="profile" aria-label="내 정보">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title">내 정보</h1>
+          <p class="page-sub">승인률을 높이는 준비와 기기 상태를 챙겨요.</p>
+        </div>
+      </header>
+
+      <div class="view-pad">
+        <section class="card check-card" aria-label="승인률 높이는 체크리스트">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">승인률 높이는 체크리스트</span>
+              <b class="card-title" id="checkProgressText">0 / 4 완료</b>
+            </div>
+            <span class="check-ring" id="checkRing">0%</span>
+          </div>
+          <div class="bar"><div class="bar-fill" id="checkBar"></div></div>
+          <div class="check-list" id="checkList" role="group" aria-label="체크리스트 항목"></div>
+        </section>
+
+        <section class="card device-card" aria-label="내 기기 호환성">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">내 기기 호환성</span>
+              <b class="card-title" id="deviceVerdict">촬영 가능 · 초광각 지원</b>
+            </div>
+            <span class="badge good" id="deviceBadge">양호</span>
+          </div>
+          <label class="field field-select">
+            <span>기기 선택</span>
+            <select id="deviceSelect" aria-label="기기 모델 선택"></select>
+          </label>
+          <div class="diag-list" id="diagList"></div>
+          <p class="hint-line" id="deviceHint">갤럭시 S21+ 이상·S26은 초광각(0.5x) 렌즈로 더 넓은 작업 영역을 담을 수 있어요.</p>
+        </section>
+
+        <section class="card install-card" aria-label="홈 화면에 추가">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">홈 화면에 앱처럼 추가</span>
+              <b class="card-title">OFFLINE · 전체 화면으로 열기</b>
+            </div>
+            <span class="badge idle" id="installState">안내</span>
+          </div>
+          <p class="install-desc">한 번 열어 두면 인터넷이 느릴 때도 바로 열리고, 주소창 없이 앱처럼 보여요.</p>
+          <button type="button" class="btn-secondary btn-install" id="installBtn" hidden>홈 화면에 추가</button>
+          <ol class="install-steps">
+            <li><b>Android Chrome</b><span>오른쪽 위 ⋮ → ‘홈 화면에 추가’ 또는 ‘앱 설치’</span></li>
+            <li><b>iPhone Safari</b><span>공유 → ‘홈 화면에 추가’</span></li>
+          </ol>
+        </section>
+
+        <section class="card tools-card" aria-label="도구와 데이터 관리">
+          <a class="tool-row" href="../coach/" target="_blank" rel="noopener">
+            <span class="tool-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h7A2.5 2.5 0 0 1 16 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 15.5v-7Z"/><path d="m16 10.2 4-2.2v8l-4-2.2"/></svg>
+            </span>
+            <span class="tool-main"><b>AI 촬영 코치 단독 링크</b><small>../coach/ · 촬영 코치만 단독으로 여는 화면</small></span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg>
+          </a>
+          <button type="button" class="tool-row" id="restoreSamplesBtn">
+            <span class="tool-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 5.5v4h4"/></svg>
+            </span>
+            <span class="tool-main"><b>샘플 데이터 복원</b><small>데모 제출 3건과 수익 내역을 처음 상태로</small></span>
+          </button>
+          <button type="button" class="tool-row tool-danger" id="resetAllBtn">
+            <span class="tool-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14"/><path d="M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M7 7l.8 11a2 2 0 0 0 2 1.8h4.4a2 2 0 0 0 2-1.8L17 7"/></svg>
+            </span>
+            <span class="tool-main"><b>전체 초기화</b><small>제출·수익·체크리스트·계좌 정보를 모두 지워요</small></span>
+          </button>
+        </section>
+
+        <section class="card privacy-card" aria-label="개인정보 보호 안내">
+          <div class="privacy-head">
+            <span class="privacy-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8.2a3.5 3.5 0 0 1 7 0V11"/></svg>
+            </span>
+            <b>모든 영상 분석과 기록은 기기 내부에만 저장되며 외부 서버로 전송되지 않아요.</b>
+          </div>
+          <ul class="privacy-list">
+            <li>촬영한 영상은 저장·업로드하지 않고, 분석은 브라우저 안에서만 처리돼요.</li>
+            <li>제출 기록·수익 내역·계좌 정보는 이 기기의 저장 공간에만 남아요.</li>
+            <li>계좌 정보는 데모용 입력이며 실제 송금에 쓰이지 않아요.</li>
+          </ul>
+        </section>
+
+        <p class="footnote">SONIL 손일 · v1.0.0 · 모든 금액과 검수는 로컬 데모예요.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================ 하단 탭 바 -->
+  <nav class="tabbar" id="tabbar" aria-label="주요 화면">
+    <button type="button" class="tab" data-tab="missions" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="4"/><path d="m8 12 2.6 2.6L16 9.2"/></svg>
+      <span>미션</span>
+    </button>
+    <button type="button" class="tab" data-tab="capture">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h7A2.5 2.5 0 0 1 16 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 15.5v-7Z"/><path d="m16 10.2 4-2.2v8l-4-2.2"/></svg>
+      <span>촬영</span>
+    </button>
+    <button type="button" class="tab" data-tab="submissions">
+      <span class="tab-ico-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 13.5 6.8 6.8A2 2 0 0 1 8.7 5.5h6.6a2 2 0 0 1 1.9 1.3l2.3 6.7"/><path d="M4.5 13.5V17a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3.5h-4.6l-1 1.8h-3.8l-1-1.8H4.5Z"/></svg>
+        <span class="tab-badge" id="tabBadge" hidden>0</span>
+      </span>
+      <span>제출</span>
+    </button>
+    <button type="button" class="tab" data-tab="earnings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6.5" width="17" height="12" rx="3"/><path d="M3.5 10.5h17"/><path d="M15.8 14.5h1.7"/></svg>
+      <span>수익</span>
+    </button>
+    <button type="button" class="tab" data-tab="profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.8-3.2 3.5-5 7-5s6.2 1.8 7 5"/></svg>
+      <span>내 정보</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ============================================================ 촬영 스테이지 -->
+  <section id="stage" class="stage" data-session="ready" hidden aria-label="촬영 코치 화면">
+    <video id="cam" playsinline muted autoplay hidden></video>
+    <canvas id="demoCanvas" hidden></canvas>
+    <div class="vignette"></div>
+
+    <div id="guideBox" class="guide-box" aria-hidden="true">
+      <i class="gc tl"></i><i class="gc tr"></i><i class="gc bl"></i><i class="gc br"></i>
+      <i class="gx"></i>
+      <span class="guide-label">FRAME · POV</span>
+    </div>
+
+    <header class="hud-top">
+      <div class="hud-top-row">
+        <button type="button" id="btnBack" class="icon-btn" aria-label="나가기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+        </button>
+        <div class="brand-mini">SONIL<span>손일</span></div>
+        <span id="modeChip" class="chip chip-live">LIVE</span>
+        <span class="privacy-mini">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8.2a3.5 3.5 0 0 1 7 0V11"/></svg>
+          로컬
+        </span>
+        <button type="button" id="btnSwitchCam" class="icon-btn" aria-label="카메라 전환">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5A2.5 2.5 0 0 1 6.5 7h1.2l1-1.6h4.6l1 1.6h3.2A2.5 2.5 0 0 1 20 9.5v6A2.5 2.5 0 0 1 17.5 18h-11A2.5 2.5 0 0 1 4 15.5v-6Z"/><path d="M9.2 12.6a3 3 0 0 1 5.1-1.1"/><path d="M14.8 11.4a3 3 0 0 1-5.1 1.1"/></svg>
+        </button>
+      </div>
+
+      <div class="score-card" aria-label="종합 품질 점수">
+        <div id="scoreNum" class="score-num">--</div>
+        <div class="score-meta">
+          <span>종합 품질</span>
+          <span id="statusBadge" class="badge idle">대기</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="hud-bottom">
+      <div id="banner" class="banner good" role="status" aria-live="polite">
+        <span class="b-dot" aria-hidden="true"></span>
+        <span id="bannerText" class="b-text">촬영 코치를 준비하고 있어요.</span>
+      </div>
+
+      <div class="panel">
+        <div class="timer-row">
+          <div class="timer-main">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span id="timer" aria-label="촬영 시간">00:00</span>
+            <span id="goalTime" class="goal-time">/ 15:00</span>
+          </div>
+          <span class="stage-mission" id="stageMission">설거지</span>
+        </div>
+
+        <div class="time-track"><div id="timeProgressFill" class="time-fill"></div></div>
+
+        <div class="gauges">
+          <div class="gauge" id="gwLight">
+            <div class="gauge-head"><span>조명</span><b id="gLight">--</b></div>
+            <div class="gauge-track"><div class="gauge-fill" id="fLight"></div></div>
+          </div>
+          <div class="gauge" id="gwStability">
+            <div class="gauge-head"><span>흔들림</span><b id="gStab">--</b></div>
+            <div class="gauge-track"><div class="gauge-fill" id="fStab"></div></div>
+          </div>
+          <div class="gauge" id="gwComposition">
+            <div class="gauge-head"><span>구도</span><b id="gComp">--</b></div>
+            <div class="gauge-track"><div class="gauge-fill" id="fComp"></div></div>
+          </div>
+          <div class="gauge" id="gwSharpness">
+            <div class="gauge-head"><span>선명도</span><b id="gSharp">--</b></div>
+            <div class="gauge-track"><div class="gauge-fill" id="fSharp"></div></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button type="button" id="btnAudio" class="dock-btn" data-mode="chime" aria-label="오디오 안내 전환: 차임">
+            <svg class="ai ai-chime" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M9 7v10M13 9v6M17 11v2"/></svg>
+            <svg class="ai ai-voice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5h3l4.5-3.5v12L7.5 14.5h-3a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M16 9.4a4 4 0 0 1 0 5.2"/><path d="M18.6 7a7.2 7.2 0 0 1 0 10"/></svg>
+            <svg class="ai ai-silent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5h3l4.5-3.5v12L7.5 14.5h-3a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="m16.5 9.5 5 5M21.5 9.5l-5 5"/></svg>
+            <span class="dock-cap">오디오</span>
+            <b id="audioState">차임</b>
+          </button>
+          <div class="shutter-col">
+            <button type="button" id="btnRecord" class="shutter" aria-label="촬영 시작">
+              <span class="shutter-core" aria-hidden="true"></span>
+            </button>
+            <span id="recordLabel" class="shutter-label">촬영 시작</span>
+          </div>
+          <button type="button" id="btnSens" class="dock-btn" aria-pressed="false" aria-label="흔들림 감도 전환: 집안일 기본">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 1.8v3.2M12 19v3.2M1.8 12H5M19 12h3.2"/></svg>
+            <span class="dock-cap">감도</span>
+            <b id="sensState" class="sens-state">집안일</b>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 품질 리포트 -->
+  <div id="reportOverlay" class="report-overlay" hidden>
+    <div class="report" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <div class="report-head">
+        <h2 id="reportTitle">품질 리포트</h2>
+        <p>촬영을 마쳤어요. 영상은 기기 밖으로 전송되지 않았어요.</p>
+      </div>
+
+      <p id="rMode" class="report-mode"></p>
+
+      <div class="report-ctx">
+        <div><span>미션</span><b id="rMission">설거지 · 목표 15:00</b></div>
+        <div class="right"><span>예상 정산</span><b id="rEarn">2,500원</b></div>
+      </div>
+
+      <div class="report-audio">
+        <span>오디오 안내 · <b id="rAudio">차임</b></span>
+        <div class="seg seg-xs" role="group" aria-label="오디오 안내 모드 선택">
+          <button type="button" class="seg-btn audio-chip" data-audio="chime" aria-pressed="true">차임</button>
+          <button type="button" class="seg-btn audio-chip" data-audio="voice" aria-pressed="false">음성</button>
+          <button type="button" class="seg-btn audio-chip" data-audio="silent" aria-pressed="false">무음</button>
+        </div>
+      </div>
+
+      <div class="report-score">
+        <div class="big"><span id="rScore">0</span><small>/100</small></div>
+        <div class="report-score-side">
+          <span id="rVerdict" class="verdict good">통과 예상 · 안전</span>
+          <p id="rNote" class="verdict-sub"></p>
+        </div>
+      </div>
+
+      <div class="report-time">
+        <div class="report-time-top">
+          <span>촬영 시간</span>
+          <b><span id="rTime">00:00</span> <small>/ 목표 <span id="rGoal">15:00</span></small></b>
+        </div>
+        <div class="report-track"><div id="rTimeFill" class="report-time-fill good" style="width:0%"></div></div>
+      </div>
+
+      <div class="report-section">
+        <h3>지표별 점수</h3>
+        <div id="rMetrics" class="r-metrics"></div>
+      </div>
+
+      <div class="report-section">
+        <h3>가장 많이 뜬 경고 TOP 3</h3>
+        <div id="rWarns"></div>
+      </div>
+
+      <ul id="rNotes" class="r-notes" hidden></ul>
+
+      <div class="report-actions">
+        <button type="button" id="btnSaveSub" class="btn-primary">제출함에 저장</button>
+        <button type="button" id="btnRetry" class="btn-secondary">처음부터 다시 찍기</button>
+        <button type="button" id="btnGoHome" class="btn-ghost">촬영 화면으로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ 바텀 시트 -->
+  <div id="sheetOverlay" class="sheet-overlay" hidden>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="sheetTitle"></h2>
+        <button type="button" class="icon-btn" id="sheetClose" aria-label="닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="coach.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

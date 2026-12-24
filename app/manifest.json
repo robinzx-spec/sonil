@@ -1,0 +1,19 @@
+{
+  "name": "SONIL — 손일",
+  "short_name": "손일",
+  "description": "손일(SONIL) 1인칭(POV) 촬영 미션 앱 — 집안일을 찍고, 촬영 코치로 품질을 지키고, 승인되면 정산받아요. 모든 분석과 기록은 기기 안에서만 처리돼요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#09090B",
+  "background_color": "#09090B",
+  "categories": ["lifestyle", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
