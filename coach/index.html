@@ -9,23 +9,22 @@
 <meta name="description" content="손일(SONIL) 1인칭 영상 촬영 코치 — 조명·흔들림·구도·선명도를 기기 안에서 실시간으로 점검합니다. 영상은 기기 밖으로 전송되지 않아요.">
 <style>
   :root {
-    --bg: #070B0C;
-    --panel: rgba(8, 12, 13, .72);
-    --line: rgba(255, 255, 255, .10);
-    --line-2: rgba(255, 255, 255, .20);
-    --text: #F2F7F5;
-    --muted: #9AA9A6;
-    --faint: #74837F;
-    --mint: #3BE6B0;
-    --mint-soft: rgba(59, 230, 176, .14);
-    --amber: #FFC24B;
-    --amber-soft: rgba(255, 194, 75, .14);
-    --red: #FF6B6B;
-    --red-soft: rgba(255, 107, 107, .15);
-    --good: #3BE6B0;
-    --warn: #FFC24B;
-    --bad: #FF6B6B;
-    --font: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    --bg: #09090B;
+    --bg-2: #111114;
+    --panel: rgba(18, 18, 22, .72);
+    --line: rgba(255, 255, 255, .08);
+    --line-2: rgba(255, 255, 255, .16);
+    --text: #F5F5F7;
+    --muted: #8E8E93;
+    --faint: #636366;
+    --good: #4ADE80;
+    --warn: #EAB308;
+    --bad: #F43F5E;
+    --good-soft: rgba(74, 222, 128, .10);
+    --warn-soft: rgba(234, 179, 8, .10);
+    --bad-soft: rgba(244, 63, 94, .12);
+    --font: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
   }
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -40,31 +39,65 @@
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
-  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; border: 0; background: none; padding: 0; transition: transform .08s ease, filter .15s ease, background .2s ease, border-color .2s ease, color .2s ease; }
-  button:active { transform: scale(.975); }
-  button:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; border-radius: 10px; }
-  button:disabled { opacity: .5; cursor: default; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; border: 0; background: none; padding: 0; transition: transform .08s ease, background .18s ease, border-color .18s ease, color .18s ease, opacity .18s ease; }
+  button:active { transform: scale(.97); }
+  button:focus-visible { outline: 1.5px solid rgba(245, 245, 247, .72); outline-offset: 2px; border-radius: 12px; }
+  button:disabled { opacity: .45; cursor: default; }
   h1, h2, h3, p, ul, ol { margin: 0; }
   ul, ol { padding: 0; list-style: none; }
   svg { display: block; }
+
+  /* ============ SHARED ============ */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .seg {
+    display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .045);
+  }
+  .seg-btn {
+    min-height: 44px; min-width: 44px; padding: 0 13px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em;
+    color: var(--muted); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .seg-btn[aria-pressed="true"] {
+    background: rgba(255, 255, 255, .13);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 2px 8px rgba(0, 0, 0, .32);
+  }
+  .seg-sm { padding: 2px; border-radius: 9px; gap: 1px; }
+  .seg-xs { padding: 2px; border-radius: 10px; gap: 1px; }
+  .seg-xs .seg-btn { min-height: 40px; min-width: 40px; padding: 0 9px; font-size: 11.5px; border-radius: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 26px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(18, 18, 22, .58);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    font-size: 11px; font-weight: 600; letter-spacing: .01em; color: #D1D1D6; white-space: nowrap;
+  }
+  .chip::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+  .chip-demo::before { background: var(--warn); }
+  .chip-live::before { background: var(--good); }
 
   /* ============ HOME ============ */
   .home {
     position: relative;
     min-height: 100dvh;
     overflow: hidden;
-    background:
-      radial-gradient(120% 62% at 50% -6%, #16302B 0%, #0B1717 40%, #070B0C 78%);
+    background: radial-gradient(120% 55% at 50% -10%, #191920 0%, #0D0D10 44%, #09090B 80%);
   }
   .home::before {
     content: "";
     position: absolute; inset: 0;
     background-image:
-      linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
-    background-size: 44px 44px;
-    -webkit-mask-image: radial-gradient(90% 70% at 50% 20%, #000 0%, transparent 75%);
-    mask-image: radial-gradient(90% 70% at 50% 20%, #000 0%, transparent 75%);
+      linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(80% 58% at 50% 10%, #000 0%, transparent 78%);
+    mask-image: radial-gradient(80% 58% at 50% 10%, #000 0%, transparent 78%);
     pointer-events: none;
   }
   .home-inner {
@@ -77,102 +110,69 @@
     flex-direction: column;
   }
   .home-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .brand-big { font-size: 15px; font-weight: 800; letter-spacing: .10em; }
-  .brand-big span { color: var(--mint); letter-spacing: -0.01em; font-weight: 700; margin-left: 2px; }
-  .chip {
-    display: inline-flex; align-items: center; gap: 5px;
-    height: 26px; padding: 0 10px; border-radius: 99px;
-    border: 1px solid var(--line-2);
-    background: rgba(8, 12, 13, .55);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    font-size: 11.5px; font-weight: 700; color: var(--text); white-space: nowrap;
-  }
-  .chip-demo { color: var(--amber); border-color: rgba(255, 194, 75, .42); background: rgba(34, 24, 5, .66); }
-  .chip-live { color: var(--mint); border-color: rgba(59, 230, 176, .45); background: rgba(6, 28, 22, .66); }
-  .chip-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px var(--mint); }
-
-  .hero { margin-top: auto; padding-top: 34px; display: flex; flex-direction: column; gap: 14px; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--mint); font-size: 12.5px; font-weight: 700; }
-  .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); }
-  .hero h1 { font-size: clamp(30px, 8.6vw, 40px); line-height: 1.17; font-weight: 800; letter-spacing: -0.035em; }
-  .hero h1 em { font-style: normal; color: var(--mint); }
-  .lead { font-size: 14.5px; line-height: 1.62; color: #C4D1CE; }
-  .features { display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }
-  .features li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #B7C5C2; }
-  .features svg { flex: 0 0 18px; width: 18px; height: 18px; color: var(--mint); }
-
-  .goal-pick {
-    margin-top: 8px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 10px 12px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, .045);
-    border: 1px solid var(--line);
-  }
-  .goal-pick > span { font-size: 12.5px; font-weight: 600; color: var(--muted); }
-  .goal-chips { display: flex; gap: 6px; }
-  .goal-chip {
-    height: 36px; padding: 0 12px; border-radius: 11px;
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, .05);
-    color: var(--muted); font-size: 13px; font-weight: 700;
-    font-variant-numeric: tabular-nums; white-space: nowrap;
-  }
-  .goal-chip[aria-pressed="true"] {
-    background: var(--mint-soft);
-    border-color: rgba(59, 230, 176, .58);
-    color: var(--mint);
+  .brand-big { font-size: 14px; font-weight: 700; letter-spacing: .22em; color: var(--text); }
+  .brand-big span { color: var(--muted); letter-spacing: .02em; font-weight: 500; font-size: 11.5px; margin-left: 8px; }
+  .home-tag {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 11px;
+    border-radius: 999px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .03);
+    font-size: 11px; font-weight: 500; letter-spacing: .01em; color: var(--muted); white-space: nowrap;
   }
 
-  .mode-pick {
-    margin-top: 8px;
-    display: flex; flex-direction: column; gap: 8px;
-    padding: 10px 12px 11px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, .045);
-    border: 1px solid var(--line);
-  }
-  .mode-pick-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .mode-pick-row > span { font-size: 12.5px; font-weight: 600; color: var(--muted); }
-  .mode-chips { display: flex; gap: 6px; min-width: 0; }
-  .mode-chip {
-    height: 44px; padding: 0 12px; border-radius: 12px;
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, .05);
-    color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap;
-  }
-  .mode-chip[aria-pressed="true"] {
-    background: var(--mint-soft);
-    border-color: rgba(59, 230, 176, .58);
-    color: var(--mint);
-  }
-  .mode-hint { font-size: 11.5px; line-height: 1.5; color: var(--faint); }
+  .hero { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; }
+  .hero h1 { font-size: clamp(28px, 7.9vw, 34px); line-height: 1.16; font-weight: 700; letter-spacing: -0.045em; }
+  .hero h1 .dim { color: #6E6E73; }
+  .hero h1 .bright { background: linear-gradient(180deg, #FFFFFF 0%, #C4C4CA 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { margin-top: 12px; font-size: 13.5px; line-height: 1.6; color: #A1A1A6; max-width: 38ch; }
 
-  .home-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .features { margin-top: 12px; border-top: 1px solid var(--line); }
+  .features li {
+    display: flex; align-items: center; gap: 12px;
+    padding: 7px 2px; border-bottom: 1px solid var(--line);
+    font-size: 13px; color: #C7C7CC;
+  }
+  .features svg { flex: 0 0 16px; width: 16px; height: 16px; color: var(--muted); }
+
+  .settings {
+    margin-top: 12px;
+    padding: 2px 14px;
+    border-radius: 20px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  }
+  .set-row { padding: 8px 0 9px; display: flex; flex-direction: column; gap: 7px; border-bottom: 1px solid var(--line); }
+  .set-row:last-child { border-bottom: 0; }
+  .set-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .set-label { font-size: 12.5px; font-weight: 500; color: var(--muted); white-space: nowrap; letter-spacing: 0; }
+  .set-hint { font-size: 11.5px; line-height: 1.5; color: var(--faint); letter-spacing: 0; }
+
+  .home-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
   .btn-primary {
-    width: 100%; height: 58px; border-radius: 18px;
+    width: 100%; height: 52px; border-radius: 16px;
     display: flex; align-items: center; justify-content: center; gap: 9px;
-    background: var(--mint); color: #04211A;
-    font-size: 17px; font-weight: 800; letter-spacing: -0.02em;
-    box-shadow: 0 12px 28px rgba(59, 230, 176, .22);
+    background: #F5F5F7; color: #09090B;
+    font-size: 16px; font-weight: 650; letter-spacing: -0.025em;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 14px 34px rgba(0, 0, 0, .45);
   }
-  .btn-primary svg { width: 21px; height: 21px; }
+  .btn-primary:active { background: #E6E6EB; }
+  .btn-primary svg { width: 19px; height: 19px; }
   .btn-secondary {
-    width: 100%; height: 54px; border-radius: 18px;
-    display: flex; align-items: center; justify-content: center; gap: 9px;
+    width: 100%; height: 48px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
     border: 1px solid var(--line-2);
-    background: rgba(255, 255, 255, .05);
-    color: var(--text); font-size: 15.5px; font-weight: 700;
+    background: rgba(255, 255, 255, .045);
+    color: var(--text); font-size: 14.5px; font-weight: 550; letter-spacing: -0.015em;
   }
-  .btn-secondary svg { width: 19px; height: 19px; color: var(--mint); }
-  .note { font-size: 11.5px; line-height: 1.5; color: var(--faint); text-align: center; }
+  .btn-secondary svg { width: 16px; height: 16px; color: var(--muted); }
+  .note { margin-top: 8px; font-size: 11px; line-height: 1.5; color: var(--faint); text-align: center; letter-spacing: 0; }
   .error-box {
     display: none; margin-top: 10px; padding: 12px 14px; border-radius: 14px;
-    background: var(--red-soft); border: 1px solid rgba(255, 107, 107, .42);
-    font-size: 12.5px; line-height: 1.55; color: #FFCACA;
+    background: var(--bad-soft); border: 1px solid rgba(244, 63, 94, .38);
+    font-size: 12.5px; line-height: 1.55; color: #FFD3DA;
   }
   .error-box.show { display: block; }
-  .home-foot { margin-top: auto; padding-top: 22px; text-align: center; font-size: 11px; letter-spacing: .02em; color: var(--faint); }
+  .home-foot { margin-top: auto; padding-top: 8px; text-align: center; font-size: 10.5px; letter-spacing: .06em; color: var(--faint); }
 
   /* ============ STAGE ============ */
   .stage {
@@ -188,79 +188,90 @@
   #cam.mirror { transform: scaleX(-1); }
   .vignette {
     position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(180deg, rgba(0,0,0,.58) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 50%, rgba(0,0,0,.82) 100%);
+    background: linear-gradient(180deg, rgba(0,0,0,.50) 0%, rgba(0,0,0,0) 17%, rgba(0,0,0,0) 44%, rgba(0,0,0,.34) 68%, rgba(0,0,0,.84) 100%);
   }
 
-  .guide-box {
-    position: absolute;
-    border-radius: 20px;
-    border: 1.5px dashed rgba(59, 230, 176, .78);
-    box-shadow: inset 0 0 28px rgba(59, 230, 176, .07), 0 0 26px rgba(59, 230, 176, .08);
-    pointer-events: none;
-    transition: border-color .25s ease, box-shadow .25s ease;
+  /* viewfinder guide — hairline corner brackets + crosshair + mono label */
+  .guide-box { position: absolute; pointer-events: none; --g: rgba(255, 255, 255, .92); }
+  .guide-box .gc {
+    position: absolute; width: 24px; height: 24px;
+    border: 0 solid var(--g);
+    filter: drop-shadow(0 0 1.2px rgba(0, 0, 0, .55));
+    transition: border-color .25s ease;
   }
-  .guide-box.warn { border-color: rgba(255, 194, 75, .92); box-shadow: inset 0 0 28px rgba(255, 194, 75, .07); }
-  .guide-box.bad { border-color: rgba(255, 107, 107, .96); box-shadow: inset 0 0 32px rgba(255, 107, 107, .10), 0 0 26px rgba(255, 107, 107, .14); }
+  .guide-box .gc.tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 4px; }
+  .guide-box .gc.tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 4px; }
+  .guide-box .gc.bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 4px; }
+  .guide-box .gc.br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 4px; }
+  .guide-box .gx { position: absolute; left: 50%; top: 50%; width: 0; height: 0; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .5)); }
+  .guide-box .gx::before, .guide-box .gx::after { content: ""; position: absolute; background: rgba(255, 255, 255, .62); }
+  .guide-box .gx::before { width: 15px; height: 1px; left: -7.5px; top: -0.5px; }
+  .guide-box .gx::after { width: 1px; height: 15px; left: -0.5px; top: -7.5px; }
   .guide-label {
-    position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
-    padding: 2px 10px; border-radius: 99px;
-    background: rgba(7, 11, 12, .80);
-    border: 1px solid var(--line);
-    color: var(--mint); font-size: 11px; font-weight: 700; white-space: nowrap;
+    position: absolute; left: 2px; top: -19px;
+    font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: .18em;
+    color: rgba(255, 255, 255, .86);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+    white-space: nowrap;
     transition: color .25s ease;
   }
-  .guide-box.warn .guide-label { color: var(--amber); }
+  .guide-box.warn { --g: var(--warn); }
+  .guide-box.bad { --g: var(--bad); }
+  .guide-box.warn .guide-label { color: var(--warn); }
   .guide-box.bad .guide-label { color: var(--bad); }
 
   .hud-top {
     position: absolute; top: 0; left: 0; right: 0;
-    padding: calc(10px + env(safe-area-inset-top)) 12px 0;
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 0;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
     pointer-events: none;
   }
   .hud-top > * { pointer-events: auto; }
-  .hud-top-row { width: 100%; max-width: 860px; display: flex; align-items: center; gap: 8px; }
+  .hud-top-row { width: 100%; max-width: 880px; display: flex; align-items: center; gap: 8px; }
   .icon-btn {
-    flex: 0 0 40px; width: 40px; height: 40px; border-radius: 13px;
+    flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
     display: grid; place-items: center;
     border: 1px solid var(--line);
-    background: rgba(8, 12, 13, .58);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    background: rgba(18, 18, 22, .62);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     color: var(--text);
   }
-  .icon-btn svg { width: 18px; height: 18px; }
-  .brand-mini { font-size: 13.5px; font-weight: 800; letter-spacing: .07em; white-space: nowrap; }
-  .brand-mini span { color: var(--mint); letter-spacing: -0.01em; font-weight: 700; margin-left: 1px; }
+  .icon-btn svg { width: 17px; height: 17px; }
+  .brand-mini { font-size: 12px; font-weight: 700; letter-spacing: .18em; color: var(--text); white-space: nowrap; padding-left: 4px; }
+  .brand-mini span { color: var(--muted); letter-spacing: .02em; font-weight: 500; margin-left: 6px; font-size: 10.5px; }
   .privacy-mini {
     margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
-    font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .82); white-space: nowrap;
+    font-size: 10.5px; font-weight: 500; color: rgba(245, 245, 247, .66); white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
   }
-  .privacy-mini svg { width: 12px; height: 12px; }
+  .privacy-mini svg { width: 11px; height: 11px; }
 
   .score-card {
-    display: flex; align-items: center; gap: 12px;
-    padding: 7px 16px 7px 12px; border-radius: 20px;
-    background: rgba(8, 12, 13, .64);
+    display: flex; align-items: center; gap: 14px;
+    padding: 8px 16px 8px 14px; border-radius: 18px;
+    background: var(--panel);
     border: 1px solid var(--line);
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
   }
   .score-num {
-    min-width: 70px; text-align: center;
-    font-size: 40px; font-weight: 800; line-height: 1;
-    letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
-    color: var(--muted);
+    min-width: 62px; text-align: center;
+    font-size: 34px; font-weight: 600; line-height: 1;
+    letter-spacing: -0.045em; font-variant-numeric: tabular-nums;
+    color: var(--text);
   }
-  .score-meta { display: flex; flex-direction: column; gap: 5px; }
-  .score-meta > span:first-child { font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .score-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .score-meta > span:first-child { font-size: 10px; font-weight: 500; color: var(--muted); letter-spacing: .04em; }
   .badge {
-    display: inline-flex; align-items: center; width: fit-content;
-    padding: 2px 9px; border-radius: 99px;
-    font-size: 12px; font-weight: 800; line-height: 1.5; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+    padding: 1px 8px 1px 7px; border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 11px; font-weight: 600; line-height: 1.6; white-space: nowrap;
   }
-  .badge.good { color: #04211A; background: var(--good); }
-  .badge.warn { color: #2B1C00; background: var(--warn); }
-  .badge.bad { color: #2E0505; background: var(--bad); }
-  .badge.idle { color: var(--muted); background: rgba(255, 255, 255, .10); }
+  .badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .badge.good { color: var(--good); background: var(--good-soft); border-color: rgba(74, 222, 128, .24); }
+  .badge.warn { color: var(--warn); background: var(--warn-soft); border-color: rgba(234, 179, 8, .26); }
+  .badge.bad { color: var(--bad); background: var(--bad-soft); border-color: rgba(244, 63, 94, .30); }
+  .badge.idle { color: var(--muted); background: rgba(255, 255, 255, .05); border-color: var(--line); }
 
   .hud-bottom {
     position: absolute; left: 0; right: 0; bottom: 0;
@@ -271,238 +282,264 @@
   .hud-bottom > * { pointer-events: auto; width: 100%; max-width: 520px; }
 
   .banner {
-    display: flex; align-items: center; gap: 9px;
-    min-height: 46px; padding: 10px 14px; border-radius: 15px;
-    background: rgba(8, 12, 13, .70);
+    display: flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 9px 14px; border-radius: 14px;
+    background: var(--panel);
     border: 1px solid var(--line);
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--text);
-    transition: background .2s ease, border-color .2s ease, color .2s ease;
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    font-size: 13.5px; font-weight: 500; line-height: 1.35; color: var(--text);
+    transition: border-color .2s ease, background .2s ease;
   }
-  .banner .b-dot { flex: 0 0 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+  .banner .b-dot { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
   .banner .b-text { min-width: 0; }
-  .banner.warn { border-color: rgba(255, 194, 75, .48); background: rgba(26, 19, 5, .76); color: #FFDA92; }
-  .banner.warn .b-dot { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
-  .banner.bad { border-color: rgba(255, 107, 107, .58); background: rgba(32, 9, 9, .78); color: #FFB6B6; }
-  .banner.bad .b-dot { background: var(--bad); box-shadow: 0 0 10px var(--bad); }
+  .banner.warn { border-color: rgba(234, 179, 8, .36); }
+  .banner.warn .b-dot { background: var(--warn); }
+  .banner.bad { border-color: rgba(244, 63, 94, .44); }
+  .banner.bad .b-dot { background: var(--bad); }
 
   .panel {
     display: flex; flex-direction: column; gap: 10px;
-    padding: 12px 14px 13px; border-radius: 24px;
-    background: rgba(8, 12, 13, .74);
+    padding: 12px 14px;
+    border-radius: 26px;
+    background: rgba(18, 18, 22, .78);
     border: 1px solid var(--line);
-    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-    box-shadow: 0 18px 44px rgba(0, 0, 0, .38);
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
   }
   .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .timer-main { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
   .rec-dot {
-    flex: 0 0 9px; width: 9px; height: 9px; border-radius: 50%;
-    background: rgba(255, 255, 255, .25); align-self: center; margin-right: 3px;
+    flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255, 255, 255, .22); align-self: center; margin-right: 3px;
   }
-  .stage[data-session="recording"] .rec-dot {
-    background: #FF5B5B;
-    box-shadow: 0 0 0 4px rgba(255, 91, 91, .18);
-    animation: pulse 1.4s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  .stage[data-session="recording"] .rec-dot { background: var(--bad); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .28; } }
   #timer {
-    font-size: clamp(34px, 10vw, 46px); font-weight: 800; line-height: 1;
-    letter-spacing: -0.025em; font-variant-numeric: tabular-nums;
+    font-size: clamp(30px, 8.4vw, 36px); font-weight: 600; line-height: 1;
+    letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
+    color: var(--text);
   }
-  #timer.goal-done { color: var(--mint); }
-  .goal-time { font-size: 14px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .panel .goal-chip { height: 32px; padding: 0 8px; font-size: 12px; border-radius: 10px; }
-  .time-track { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .10); overflow: hidden; }
-  .time-fill { height: 100%; width: 0%; border-radius: 99px; background: var(--mint); transition: width .2s linear; }
+  #timer.goal-done { color: var(--good); }
+  .goal-time { font-size: 12px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .panel .seg { flex: 0 0 auto; }
+  .panel .goal-chip { min-height: 0; min-width: 0; height: 28px; padding: 0 8px; font-size: 11px; border-radius: 7px; }
+  .time-track { height: 2px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+  .time-fill { height: 100%; width: 0%; border-radius: 99px; background: rgba(245, 245, 247, .86); transition: width .2s linear; }
 
-  .gauges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-  .gauge { min-width: 0; padding: 8px 8px 9px; border-radius: 13px; background: rgba(255, 255, 255, .045); }
+  .gauges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .gauge { min-width: 0; }
   .gauge-head { display: flex; align-items: baseline; justify-content: space-between; gap: 2px; margin-bottom: 6px; }
-  .gauge-head span { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-  .gauge-head b { font-size: 14px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-  .gauge-track { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .10); overflow: hidden; }
-  .gauge-fill { height: 100%; width: 0%; border-radius: 99px; background: var(--mint); transition: width .25s ease, background .25s ease; }
+  .gauge-head span { font-size: 10.5px; font-weight: 500; color: var(--muted); white-space: nowrap; letter-spacing: 0; }
+  .gauge-head b { font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .gauge-track { height: 2px; border-radius: 99px; background: rgba(255, 255, 255, .10); overflow: hidden; }
+  .gauge-fill { height: 100%; width: 0%; border-radius: 99px; background: var(--good); transition: width .25s ease, background .25s ease; }
   .gauge.warn .gauge-fill { background: var(--warn); }
   .gauge.bad .gauge-fill { background: var(--bad); }
-  .gauge.warn .gauge-head b { color: var(--warn); }
-  .gauge.bad .gauge-head b { color: var(--bad); }
 
-  .controls { display: flex; gap: 8px; align-items: stretch; }
-  .sens-toggle {
-    flex: 0 0 auto; height: 54px; padding: 0 12px; border-radius: 17px;
-    display: flex; align-items: center; gap: 6px;
-    border: 1px solid var(--line-2);
-    background: rgba(255, 255, 255, .06);
-    font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap;
+  .controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding-top: 1px; }
+  .dock-btn {
+    height: 46px; max-width: 100%; min-width: 0; padding: 0 12px;
+    border-radius: 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .045);
+    color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap;
   }
-  .sens-toggle svg { width: 18px; height: 18px; color: var(--mint); }
-  .sens-toggle .sens-label { color: var(--muted); font-weight: 600; }
-  .sens-toggle .sens-state { font-size: 11px; letter-spacing: .02em; color: var(--mint); }
-  .sens-toggle[aria-pressed="true"] { border-color: rgba(59, 230, 176, .55); background: var(--mint-soft); }
-  .sens-toggle[aria-pressed="true"] .sens-label { color: var(--text); }
-  .tts-toggle {
-    flex: 0 0 auto; height: 54px; padding: 0 13px; border-radius: 17px;
-    display: flex; align-items: center; gap: 6px;
-    border: 1px solid var(--line-2);
-    background: rgba(255, 255, 255, .06);
-    font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap;
+  .dock-btn svg { flex: 0 0 16px; width: 16px; height: 16px; color: var(--muted); }
+  .dock-btn .dock-cap { color: var(--muted); font-weight: 500; letter-spacing: 0; }
+  .dock-btn b { font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .controls > .dock-btn:first-child { justify-self: start; }
+  .controls > .dock-btn:last-child { justify-self: end; }
+  #btnSens[aria-pressed="true"] { border-color: var(--line-2); background: rgba(255, 255, 255, .08); }
+  #btnSens[aria-pressed="true"] svg { color: var(--text); }
+  #btnAudio .ai { display: none; }
+  #btnAudio[data-mode="chime"] .ai-chime { display: block; }
+  #btnAudio[data-mode="voice"] .ai-voice { display: block; }
+  #btnAudio[data-mode="silent"] .ai-silent { display: block; }
+  #btnAudio[data-mode="silent"] { color: var(--muted); }
+  #btnAudio[data-mode="silent"] b { color: var(--muted); }
+
+  .shutter-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .shutter {
+    width: 60px; height: 60px; border-radius: 50%;
+    display: grid; place-items: center;
+    border: 2.5px solid #F5F5F7;
+    background: transparent;
   }
-  .tts-toggle svg { width: 18px; height: 18px; }
-  .tts-toggle .tts-state { font-size: 10.5px; letter-spacing: .03em; color: var(--mint); }
-  .tts-toggle[aria-pressed="false"] { color: var(--faint); }
-  .tts-toggle[aria-pressed="false"] .tts-state { color: var(--faint); }
-  .tts-toggle[aria-pressed="false"] svg { opacity: .55; }
-  .record-btn {
-    flex: 1 1 auto; height: 54px; border-radius: 17px; min-width: 0;
-    display: flex; align-items: center; justify-content: center; gap: 9px;
-    background: var(--mint); color: #04211A;
-    font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em;
-    box-shadow: 0 8px 22px rgba(59, 230, 176, .26);
+  .shutter:active { transform: scale(.94); }
+  .shutter-core {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--bad);
+    transition: border-radius .18s ease, transform .18s ease, background .18s ease;
   }
-  .record-btn .rec-icon { width: 12px; height: 12px; border-radius: 50%; background: #04211A; }
-  .record-btn.is-rec { background: #FF6464; color: #290505; box-shadow: 0 8px 22px rgba(255, 100, 100, .24); }
-  .record-btn.is-rec .rec-icon { border-radius: 3px; background: #290505; }
+  .shutter.is-rec .shutter-core { border-radius: 8px; transform: scale(.60); }
+  .shutter-label { font-size: 10px; font-weight: 500; letter-spacing: .02em; color: var(--muted); white-space: nowrap; }
 
   /* ============ REPORT ============ */
   .report-overlay {
     position: fixed; inset: 0; z-index: 60;
     display: flex; align-items: flex-start; justify-content: flex-start;
     padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
-    background: rgba(3, 6, 7, .74);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    background: rgba(5, 5, 7, .78);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
   .report {
     width: 100%; max-width: 440px; margin: auto;
     display: flex; flex-direction: column; gap: 14px;
-    padding: 20px 18px 18px; border-radius: 26px;
-    background: #0F1718; border: 1px solid var(--line-2);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, .62);
+    padding: 22px 18px 18px; border-radius: 26px;
+    background: #101013; border: 1px solid var(--line-2);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .65);
   }
-  .report-head h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.025em; }
+  .report-head h2 { font-size: 19px; font-weight: 650; letter-spacing: -0.025em; }
   .report-head p { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
   .report-mode {
     display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px;
-    padding: 9px 12px; border-radius: 13px;
-    background: rgba(255, 255, 255, .04); border: 1px solid var(--line);
+    padding: 9px 12px; border-radius: 12px;
+    background: rgba(255, 255, 255, .035); border: 1px solid var(--line);
     font-size: 12px; line-height: 1.5; color: var(--muted);
   }
-  .report-mode b { color: var(--text); font-weight: 700; }
+  .report-mode b { color: var(--text); font-weight: 600; }
+  .report-audio {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 7px 8px 7px 12px; border-radius: 12px;
+    background: rgba(255, 255, 255, .035); border: 1px solid var(--line);
+    font-size: 12px; color: var(--muted);
+  }
+  .report-audio b { color: var(--text); font-weight: 600; }
   .report-score {
     display: flex; align-items: center; gap: 16px;
-    padding: 16px; border-radius: 20px;
-    background: rgba(255, 255, 255, .04); border: 1px solid var(--line);
+    padding: 16px; border-radius: 18px;
+    background: rgba(255, 255, 255, .035); border: 1px solid var(--line);
   }
-  .report-score .big { flex: 0 0 auto; font-size: 54px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-  .report-score .big small { font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 2px; letter-spacing: 0; }
+  .report-score .big { flex: 0 0 auto; font-size: 52px; font-weight: 600; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; color: var(--text); }
+  .report-score .big small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 2px; letter-spacing: 0; }
   .report-score-side { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  .verdict { display: inline-flex; align-items: center; width: fit-content; padding: 5px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 800; line-height: 1.4; }
-  .verdict.good { background: var(--good); color: #04211A; }
-  .verdict.warn { background: var(--warn); color: #2B1C00; }
-  .verdict.bad { background: var(--bad); color: #2E0505; }
+  .verdict { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 2px 9px 2px 8px; border-radius: 999px; border: 1px solid transparent; font-size: 12px; font-weight: 600; line-height: 1.6; }
+  .verdict::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .verdict.good { color: var(--good); background: var(--good-soft); border-color: rgba(74, 222, 128, .24); }
+  .verdict.warn { color: var(--warn); background: var(--warn-soft); border-color: rgba(234, 179, 8, .26); }
+  .verdict.bad { color: var(--bad); background: var(--bad-soft); border-color: rgba(244, 63, 94, .30); }
   .verdict-sub { font-size: 12px; line-height: 1.45; color: var(--muted); }
-  .report-time-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 7px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
-  .report-time-top b { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
-  .report-time-top small { font-size: 12px; font-weight: 600; color: var(--muted); }
-  .report-track { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .09); overflow: hidden; }
+  .report-time-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 7px; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .report-time-top b { color: var(--text); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .report-time-top small { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .report-track { height: 2px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
   .report-time-fill { height: 100%; border-radius: 99px; background: var(--good); }
   .report-time-fill.warn { background: var(--warn); }
   .report-time-fill.bad { background: var(--bad); }
-  .report-section h3 { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 9px; }
+  .report-section h3 { font-size: 11.5px; font-weight: 500; color: var(--muted); letter-spacing: .02em; margin-bottom: 9px; }
   .r-metrics { display: flex; flex-direction: column; gap: 10px; }
-  .r-metric-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 5px; font-size: 13px; font-weight: 600; color: #D8E3E0; }
-  .r-metric-top b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .r-track { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, .09); overflow: hidden; }
+  .r-metric-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 5px; font-size: 12.5px; font-weight: 500; color: #D1D1D6; }
+  .r-metric-top b { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+  .r-track { height: 2px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
   .r-fill { height: 100%; border-radius: 99px; background: var(--good); }
   .r-fill.warn { background: var(--warn); }
   .r-fill.bad { background: var(--bad); }
-  .r-warns { display: flex; flex-direction: column; gap: 7px; }
-  .r-warns li { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 13px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); }
-  .r-warns .rank { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--amber-soft); color: var(--amber); font-size: 11.5px; font-weight: 800; }
-  .r-warns li:first-child .rank { background: var(--red-soft); color: var(--red); }
-  .r-warns b { display: block; font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.35; }
-  .r-warns small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .r-empty { padding: 11px 12px; border-radius: 13px; background: rgba(59, 230, 176, .08); border: 1px solid rgba(59, 230, 176, .28); font-size: 12.5px; color: #A9F3DC; }
-  .r-notes { display: flex; flex-direction: column; gap: 6px; padding: 11px 13px; border-radius: 14px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); }
-  .r-notes li { position: relative; padding-left: 12px; font-size: 12px; line-height: 1.5; color: #B9C7C4; }
-  .r-notes li::before { content: ""; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--mint); }
-  .report-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 2px; }
-  .report-actions .btn-primary { height: 54px; font-size: 16px; border-radius: 17px; }
-  .report-actions .btn-secondary { height: 48px; font-size: 14px; border-radius: 15px; }
+  .r-warns { display: flex; flex-direction: column; gap: 6px; }
+  .r-warns li { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line); }
+  .r-warns .rank { flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .05); color: var(--muted); font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .r-warns li:first-child .rank { background: var(--bad-soft); color: var(--bad); }
+  .r-warns b { display: block; font-size: 12.5px; font-weight: 500; color: var(--text); line-height: 1.35; }
+  .r-warns small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .r-empty { padding: 11px 12px; border-radius: 12px; background: var(--good-soft); border: 1px solid rgba(74, 222, 128, .22); font-size: 12px; color: #B7F0CC; }
+  .r-notes { display: flex; flex-direction: column; gap: 6px; padding: 11px 13px; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line); }
+  .r-notes li { position: relative; padding-left: 12px; font-size: 12px; line-height: 1.5; color: #B5B5BA; }
+  .r-notes li::before { content: ""; position: absolute; left: 0; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--muted); }
+  .report-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+  .report-actions .btn-primary { height: 52px; font-size: 15.5px; border-radius: 15px; }
+  .report-actions .btn-secondary { height: 46px; font-size: 14px; border-radius: 14px; }
 
-  @media (max-height: 700px) {
-    .hero { padding-top: 20px; gap: 11px; }
-    .features { gap: 7px; }
+  @media (max-height: 760px) {
+    .hero { padding-top: 14px; }
+    .panel { gap: 8px; padding: 10px 12px; }
+    .shutter { width: 54px; height: 54px; }
+    .shutter-core { width: 42px; height: 42px; }
+    .dock-btn { height: 44px; }
+    .banner { min-height: 40px; padding: 8px 12px; font-size: 13px; }
   }
   @media (max-width: 390px) {
     .brand-mini { display: none; }
-    .tts-toggle { padding: 0 10px; }
-    .tts-toggle .tts-label { display: none; }
-    .mode-pick { padding: 9px 10px 10px; }
-    .mode-pick .mode-chip { padding: 0 10px; font-size: 12.5px; }
-    .sens-toggle { padding: 0 9px; gap: 5px; }
+    .set-head { gap: 8px; }
+    .seg-btn { padding: 0 11px; }
   }
-  @media (max-width: 350px) {
-    .sens-toggle .sens-label { display: none; }
+  @media (max-width: 360px) {
+    .dock-btn { padding: 0 9px; gap: 5px; }
+    .dock-btn .dock-cap { display: none; }
+    .panel { padding: 10px 10px 10px; }
+    .gauges { gap: 8px; }
+    .settings { padding: 2px 11px; }
   }
 </style>
 </head>
 <body>
-<div id="app" data-screen="home" data-session="idle" data-mode="none">
+<div id="app" data-screen="home" data-session="idle" data-mode="none" data-audio="chime">
 
   <!-- ====== HOME ====== -->
   <section id="home" class="home" aria-label="손일 AI 촬영 코치 시작 화면">
     <div class="home-inner">
       <header class="home-top">
         <div class="brand-big">SONIL<span>손일</span></div>
-        <span class="chip">POV 촬영 코치 · MVP</span>
+        <span class="home-tag">POV 촬영 코치</span>
       </header>
 
       <main class="hero">
-        <p class="eyebrow">1인칭(POV) 영상 품질 코치</p>
-        <h1>찍는 동안,<br><em>반려될 이유</em>를<br>바로 알려 드려요.</h1>
-        <p class="lead">어두운 조명 · 흔들림 · 손 잘림 · 초점 흐림을 화면에서 실시간으로 점검하고, 음성으로 알려 주는 촬영 코치예요.</p>
+        <h1><span class="dim">찍는 동안,</span><br><span class="bright">반려될 이유를</span><br><span class="bright">바로 알려요.</span></h1>
+        <p class="lead">어두운 조명·흔들림·손 잘림·초점 흐림을 화면에서 실시간으로 점검하고 차분하게 알려 줘요.</p>
 
         <ul class="features">
           <li>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4.2-4.2"/><circle cx="12" cy="17" r="1.4" fill="currentColor" stroke="none"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l3.6-3.6"/><circle cx="12" cy="17" r="1.2" fill="currentColor" stroke="none"/></svg>
             <span>조명 · 흔들림 · 구도 · 선명도 4가지 실시간 점검</span>
           </li>
           <li>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8.2a3.5 3.5 0 0 1 7 0V11"/></svg>
-            <span>영상은 기기 밖으로 전송되지 않아요 (100% 로컬)</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8.2a3.5 3.5 0 0 1 7 0V11"/></svg>
+            <span>영상은 기기 밖으로 전송되지 않아요 — 100% 로컬</span>
           </li>
           <li>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.5h3l4.5-3.5v12L8 14.5H5a1.5 1.5 0 0 1-1.5-1.5v-2A1.5 1.5 0 0 1 5 9.5Z"/><path d="M16 9.2a4 4 0 0 1 0 5.6"/><path d="M18.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
-            <span>화면을 안 봐도 음성으로 알려 주는 코칭</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.5h3l4.5-3.5v12L8 14.5H5a1.5 1.5 0 0 1-1.5-1.5v-2A1.5 1.5 0 0 1 5 9.5Z"/><path d="M16 9.2a4 4 0 0 1 0 5.6"/><path d="M18.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+            <span>차임 · 음성 · 무음, 원하는 방식으로만 알림</span>
           </li>
         </ul>
 
-        <div class="goal-pick">
-          <span>목표 촬영 시간</span>
-          <div class="goal-chips" role="group" aria-label="목표 촬영 시간 선택">
-            <button type="button" class="goal-chip" data-goal="5" aria-pressed="false">5분</button>
-            <button type="button" class="goal-chip" data-goal="15" aria-pressed="true">15분</button>
-            <button type="button" class="goal-chip" data-goal="20" aria-pressed="false">20분</button>
-          </div>
-        </div>
-
-        <div class="mode-pick">
-          <div class="mode-pick-row">
-            <span>흔들림 감도</span>
-            <div class="mode-chips" role="group" aria-label="흔들림 감도 모드 선택">
-              <button type="button" class="mode-chip" data-sens="housework" aria-pressed="true">집안일 기본</button>
-              <button type="button" class="mode-chip" data-sens="precise" aria-pressed="false">꼼꼼 모드</button>
+        <div class="settings">
+          <div class="set-row">
+            <div class="set-head">
+              <span class="set-label">목표 촬영 시간</span>
+              <div class="seg" role="group" aria-label="목표 촬영 시간 선택">
+                <button type="button" class="seg-btn goal-chip" data-goal="5" aria-pressed="false">5분</button>
+                <button type="button" class="seg-btn goal-chip" data-goal="15" aria-pressed="true">15분</button>
+                <button type="button" class="seg-btn goal-chip" data-goal="20" aria-pressed="false">20분</button>
+              </div>
             </div>
           </div>
-          <p id="homeModeHint" class="mode-hint">설거지·빨래처럼 움직여도 3초 이상 크게 흔들릴 때만 알려요.</p>
+          <div class="set-row">
+            <div class="set-head">
+              <span class="set-label">흔들림 감도</span>
+              <div class="seg" role="group" aria-label="흔들림 감도 모드 선택">
+                <button type="button" class="seg-btn mode-chip" data-sens="housework" aria-pressed="true">집안일 기본</button>
+                <button type="button" class="seg-btn mode-chip" data-sens="precise" aria-pressed="false">꼼꼼 모드</button>
+              </div>
+            </div>
+            <p id="homeModeHint" class="set-hint">3초 이상 크게 흔들릴 때만 알려요.</p>
+          </div>
+          <div class="set-row">
+            <div class="set-head">
+              <span class="set-label">오디오 안내</span>
+              <div class="seg" role="group" aria-label="오디오 안내 모드 선택">
+                <button type="button" class="seg-btn audio-chip" data-audio="chime" aria-pressed="true">차임</button>
+                <button type="button" class="seg-btn audio-chip" data-audio="voice" aria-pressed="false">음성</button>
+                <button type="button" class="seg-btn audio-chip" data-audio="silent" aria-pressed="false">무음</button>
+              </div>
+            </div>
+            <p id="homeAudioHint" class="set-hint">부드러운 차임으로만 알려요. 목소리가 부담스러우면 추천해요.</p>
+          </div>
         </div>
 
         <div class="home-actions">
           <button type="button" id="btnStartCam" class="btn-primary">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h7A2.5 2.5 0 0 1 16 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 15.5v-7Z"/><path d="m16 10.2 4-2.2v8l-4-2.2"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h7A2.5 2.5 0 0 1 16 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 15.5v-7Z"/><path d="m16 10.2 4-2.2v8l-4-2.2"/></svg>
             <span id="btnStartCamLabel">카메라로 시작하기</span>
           </button>
           <button type="button" id="btnStartDemo" class="btn-secondary">
@@ -515,7 +552,7 @@
         <p class="note">카메라 영상은 분석에만 쓰이고 저장·업로드되지 않아요. 서버 비용 0원.</p>
       </main>
 
-      <footer class="home-foot">SONIL 손일 · 반려 제로 촬영 코치 MVP</footer>
+      <footer class="home-foot">SONIL 손일 · 반려 제로 촬영 코치</footer>
     </div>
   </section>
 
@@ -526,22 +563,24 @@
     <div class="vignette"></div>
 
     <div id="guideBox" class="guide-box" aria-hidden="true">
-      <span class="guide-label">손 · 작업 영역</span>
+      <i class="gc tl"></i><i class="gc tr"></i><i class="gc bl"></i><i class="gc br"></i>
+      <i class="gx"></i>
+      <span class="guide-label">FRAME · POV</span>
     </div>
 
     <header class="hud-top">
       <div class="hud-top-row">
         <button type="button" id="btnBack" class="icon-btn" aria-label="나가기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
         </button>
         <div class="brand-mini">SONIL<span>손일</span></div>
         <span id="modeChip" class="chip chip-live">LIVE</span>
         <span class="privacy-mini">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8.2a3.5 3.5 0 0 1 7 0V11"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8.2a3.5 3.5 0 0 1 7 0V11"/></svg>
           로컬
         </span>
         <button type="button" id="btnSwitchCam" class="icon-btn" aria-label="카메라 전환">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5A2.5 2.5 0 0 1 6.5 7h1.2l1-1.6h4.6l1 1.6h3.2A2.5 2.5 0 0 1 20 9.5v6A2.5 2.5 0 0 1 17.5 18h-11A2.5 2.5 0 0 1 4 15.5v-6Z"/><path d="M9.2 12.6a3 3 0 0 1 5.1-1.1"/><path d="M14.8 11.4a3 3 0 0 1-5.1 1.1"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5A2.5 2.5 0 0 1 6.5 7h1.2l1-1.6h4.6l1 1.6h3.2A2.5 2.5 0 0 1 20 9.5v6A2.5 2.5 0 0 1 17.5 18h-11A2.5 2.5 0 0 1 4 15.5v-6Z"/><path d="M9.2 12.6a3 3 0 0 1 5.1-1.1"/><path d="M14.8 11.4a3 3 0 0 1-5.1 1.1"/></svg>
         </button>
       </div>
 
@@ -567,10 +606,10 @@
             <span id="timer" aria-label="촬영 시간">00:00</span>
             <span id="goalTime" class="goal-time">/ 15:00</span>
           </div>
-          <div class="goal-chips" role="group" aria-label="목표 촬영 시간 선택">
-            <button type="button" class="goal-chip" data-goal="5" aria-pressed="false">5분</button>
-            <button type="button" class="goal-chip" data-goal="15" aria-pressed="true">15분</button>
-            <button type="button" class="goal-chip" data-goal="20" aria-pressed="false">20분</button>
+          <div class="seg seg-sm" role="group" aria-label="목표 촬영 시간 선택">
+            <button type="button" class="seg-btn goal-chip" data-goal="5" aria-pressed="false">5분</button>
+            <button type="button" class="seg-btn goal-chip" data-goal="15" aria-pressed="true">15분</button>
+            <button type="button" class="seg-btn goal-chip" data-goal="20" aria-pressed="false">20분</button>
           </div>
         </div>
 
@@ -596,19 +635,23 @@
         </div>
 
         <div class="controls">
-          <button type="button" id="btnSens" class="sens-toggle" aria-pressed="false" aria-label="흔들림 감도 전환: 집안일 기본">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 1.8v3.2M12 19v3.2M1.8 12H5M19 12h3.2"/></svg>
-            <span class="sens-label">감도</span>
+          <button type="button" id="btnAudio" class="dock-btn" data-mode="chime" aria-label="오디오 안내 전환: 차임">
+            <svg class="ai ai-chime" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M9 7v10M13 9v6M17 11v2"/></svg>
+            <svg class="ai ai-voice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5h3l4.5-3.5v12L7.5 14.5h-3a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M16 9.4a4 4 0 0 1 0 5.2"/><path d="M18.6 7a7.2 7.2 0 0 1 0 10"/></svg>
+            <svg class="ai ai-silent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5h3l4.5-3.5v12L7.5 14.5h-3a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="m16.5 9.5 5 5M21.5 9.5l-5 5"/></svg>
+            <span class="dock-cap">오디오</span>
+            <b id="audioState">차임</b>
+          </button>
+          <div class="shutter-col">
+            <button type="button" id="btnRecord" class="shutter" aria-label="촬영 시작">
+              <span class="shutter-core" aria-hidden="true"></span>
+            </button>
+            <span id="recordLabel" class="shutter-label">촬영 시작</span>
+          </div>
+          <button type="button" id="btnSens" class="dock-btn" aria-pressed="false" aria-label="흔들림 감도 전환: 집안일 기본">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 1.8v3.2M12 19v3.2M1.8 12H5M19 12h3.2"/></svg>
+            <span class="dock-cap">감도</span>
             <b id="sensState" class="sens-state">집안일</b>
-          </button>
-          <button type="button" id="btnTts" class="tts-toggle" aria-pressed="true" aria-label="음성 안내 켜기/끄기">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.5h3l4.5-3.5v12L8 14.5H5a1.5 1.5 0 0 1-1.5-1.5v-2A1.5 1.5 0 0 1 5 9.5Z"/><path d="M16 9.2a4 4 0 0 1 0 5.6"/><path d="M18.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
-            <span class="tts-label">음성 안내</span>
-            <b id="ttsState" class="tts-state">ON</b>
-          </button>
-          <button type="button" id="btnRecord" class="record-btn" aria-label="촬영 시작">
-            <span class="rec-icon" aria-hidden="true"></span>
-            <span id="recordLabel">촬영 시작</span>
           </button>
         </div>
       </div>
@@ -624,6 +667,15 @@
       </div>
 
       <p id="rMode" class="report-mode"></p>
+
+      <div class="report-audio">
+        <span>오디오 안내 · <b id="rAudio">차임</b></span>
+        <div class="seg seg-xs" role="group" aria-label="오디오 안내 모드 선택">
+          <button type="button" class="seg-btn audio-chip" data-audio="chime" aria-pressed="true">차임</button>
+          <button type="button" class="seg-btn audio-chip" data-audio="voice" aria-pressed="false">음성</button>
+          <button type="button" class="seg-btn audio-chip" data-audio="silent" aria-pressed="false">무음</button>
+        </div>
+      </div>
 
       <div class="report-score">
         <div class="big"><span id="rScore">0</span><small>/100</small></div>
@@ -687,11 +739,11 @@
     const SENSITIVITY = Object.freeze({
       housework: Object.freeze({
         id: 'housework', label: '집안일 기본', relax: 0.45, holdMs: 3000, stabAlpha: 0.20,
-        note: '설거지·빨래처럼 움직여도 3초 이상 크게 흔들릴 때만 경고해요.'
+        note: '3초 이상 크게 흔들릴 때만 알려요.'
       }),
       precise: Object.freeze({
         id: 'precise', label: '꼼꼼 모드', relax: 1, holdMs: 1400, stabAlpha: 0.32,
-        note: '정밀 작업·조리용 · 기존 기준 그대로, 1.4초 넘게 흔들리면 경고해요.'
+        note: '1.4초 넘게 흔들리면 경고해요.'
       })
     });
     const SENS_KEYS = Object.freeze(['housework', 'precise']);
@@ -970,8 +1022,25 @@
   const $ = (id) => document.getElementById(id);
 
   const ANALYSIS_INTERVAL = 220; // ms → 약 4.5 FPS
-  const TTS_COOLDOWN = 6000;
-  const TTS_REPEAT_GAP = 14000;
+  const CUE_COOLDOWN = 6000;
+  const CUE_REPEAT_GAP = 14000;
+
+  // 오디오 안내: 차임(기본 추천) / 음성 / 무음
+  const AUDIO_MODES = ['chime', 'voice', 'silent'];
+  const AUDIO_LABELS = { chime: '차임', voice: '음성', silent: '무음' };
+  const AUDIO_HINTS = {
+    chime: '부드러운 차임으로만 알려요. 목소리가 부담스러우면 추천해요.',
+    voice: '차분하게 낮춘 목소리로 알려요.',
+    silent: '소리 없이 화면으로만 알려요.'
+  };
+  // 부드러운 저음~중음 사인파 차임 (주파수 Hz, 시작 지연 s, 전체 길이 s) · 외부 파일 0
+  const CHIME_NOTES = {
+    confirm: [[523.25, 0, 0.44]],
+    warn: [[392, 0, 0.50], [330, 0.16, 0.62]],
+    bad: [[294, 0, 0.56], [247, 0.18, 0.70]],
+    goal: [[523.25, 0, 0.44], [659.25, 0.15, 0.48], [783.99, 0.30, 0.72]],
+    thirty: [[523.25, 0, 0.42], [392, 0.18, 0.62]]
+  };
 
   const ALERTS = {
     dark: {
@@ -991,8 +1060,8 @@
     },
     framing: {
       title: '손·작업 영역 이탈',
-      warn: '고개를 숙여 손을 가운데 박스 안에 담아 주세요',
-      crit: '손이 박스 밖으로 나갔어요. 고개를 숙여 주세요'
+      warn: '고개를 숙여 작업물을 가운데 프레임 안에 담아 주세요',
+      crit: '작업물이 프레임 밖으로 나갔어요. 고개를 숙여 주세요'
     },
     blur: {
       title: '초점 흐림',
@@ -1005,7 +1074,7 @@
   const TIPS = {
     light: '조명은 손 쪽에서 비추게 하고, 창문을 등지면 역광이 돼요.',
     stability: '휴대폰을 두 손으로 잡고 팔꿈치를 몸에 붙이면 흔들림이 줄어요.',
-    composition: '고개를 살짝 숙여 손과 작업물이 가운데 박스 안에 오게 해 주세요.',
+    composition: '고개를 살짝 숙여 작업물이 가운데 프레임 안에 오게 해 주세요.',
     sharpness: '초점이 잡힌 뒤에는 카메라를 멈추고 천천히 움직여 주세요.'
   };
 
@@ -1028,7 +1097,7 @@
     goalMin: 15,
     goal: 15 * 60,
     sensitivity: 'housework', // 'housework' | 'precise'
-    tts: true,
+    audioMode: 'chime',  // 'chime' | 'voice' | 'silent'
     facing: 'environment',
     stream: null,
     opening: false,
@@ -1042,8 +1111,9 @@
     demoStart: 0,
     demoSceneIdx: -1,
     wakeLock: null,
-    ttsLastAt: -99999,
-    ttsLastSig: '',
+    cueLastAt: -99999,
+    cueLastSig: '',
+    cueStats: { chimes: 0, speaks: 0 },
     goalNotified: false,
     thirtyNotified: false
   };
@@ -1053,13 +1123,29 @@
   analysisCanvas.height = CoachCore.AH;
   const analysisCtx = analysisCanvas.getContext('2d', { willReadFrequently: true });
 
+  // 한국어 보이스 중 가장 자연스러운 음색을 우선 선택
+  const KO_VOICE_PRIORITY = [
+    ['natural', 100], ['neural', 95], ['premium', 90], ['online', 60],
+    ['google', 50], ['한국의', 45], ['yuna', 40], ['sunhi', 36],
+    ['sora', 30], ['injoon', 20]
+  ];
+  function pickKoVoice(voices) {
+    const list = (voices || []).filter((v) => v && /^ko([-_]|$)/i.test(v.lang || ''));
+    if (!list.length) return null;
+    let best = null, bestScore = -1;
+    for (const v of list) {
+      const name = String(v.name || '').toLowerCase();
+      let score = 0;
+      for (const pair of KO_VOICE_PRIORITY) { if (name.indexOf(pair[0]) !== -1) score += pair[1]; }
+      if (v.localService === false) score += 4;
+      if (score > bestScore) { bestScore = score; best = v; }
+    }
+    return best;
+  }
   let koVoice = null;
   function pickVoice() {
     if (!('speechSynthesis' in window)) return;
-    try {
-      const vs = window.speechSynthesis.getVoices() || [];
-      koVoice = vs.find((v) => /^ko([-_]|$)/i.test(v.lang || '')) || null;
-    } catch (e) { koVoice = null; }
+    try { koVoice = pickKoVoice(window.speechSynthesis.getVoices() || []); } catch (e) { koVoice = null; }
   }
   if ('speechSynthesis' in window) {
     pickVoice();
@@ -1119,18 +1205,45 @@
     savePref('goal', String(min));
     updateTimerUI();
   }
-  function applyTtsUI() {
-    $('btnTts').setAttribute('aria-pressed', String(state.tts));
-    $('ttsState').textContent = state.tts ? 'ON' : 'OFF';
+  /* ---------- audio mode (차임 / 음성 / 무음) ---------- */
+  function applyAudioUI() {
+    const mode = state.audioMode;
+    const label = AUDIO_LABELS[mode] || AUDIO_LABELS.chime;
+    document.querySelectorAll('[data-audio]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.audio === mode));
+    });
+    const btn = $('btnAudio');
+    if (btn) {
+      const next = AUDIO_MODES[(AUDIO_MODES.indexOf(mode) + 1) % AUDIO_MODES.length];
+      btn.dataset.mode = mode;
+      btn.setAttribute('aria-label', '오디오 안내 전환: ' + label + ' (누르면 ' + AUDIO_LABELS[next] + ')');
+    }
+    const st = $('audioState');
+    if (st) st.textContent = label;
+    const hint = $('homeAudioHint');
+    if (hint) hint.textContent = AUDIO_HINTS[mode] || AUDIO_HINTS.chime;
+    const rAudio = $('rAudio');
+    if (rAudio) rAudio.textContent = label;
+    const app = $('app');
+    if (app) app.dataset.audio = mode;
   }
-  function toggleTts() {
-    state.tts = !state.tts;
-    if (!state.tts && 'speechSynthesis' in window) {
+  function setAudioMode(mode, opts) {
+    if (AUDIO_MODES.indexOf(mode) === -1 || state.audioMode === mode) return;
+    state.audioMode = mode;
+    if (mode !== 'voice' && 'speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
-    applyTtsUI();
-    savePref('tts', state.tts ? '1' : '0');
-    if (state.tts && state.screen === 'stage') speak('음성 안내를 켰어요.', true);
+    applyAudioUI();
+    savePref('audio', mode);
+    if (!(opts && opts.silent)) {
+      primeAudio();
+      if (mode === 'chime') playChime('confirm');
+      else if (mode === 'voice') speakText('오디오 안내를 음성으로 바꿨어요. 차분하게 알려 드릴게요.', true);
+    }
+  }
+  function cycleAudio() {
+    const next = AUDIO_MODES[(AUDIO_MODES.indexOf(state.audioMode) + 1) % AUDIO_MODES.length];
+    setAudioMode(next);
   }
 
   /* ---------- shake sensitivity mode ---------- */
@@ -1163,25 +1276,93 @@
     savePref('sensitivity', id);
     if (state.screen === 'stage' && !(opts && opts.silent)) {
       const s = CoachCore.SENSITIVITY[id];
-      speak((id === 'precise' ? '꼼꼼 모드로' : '집안일 기본으로') + ' 바꿨어요. ' + s.note, true);
+      announce((id === 'precise' ? '꼼꼼 모드로' : '집안일 기본으로') + ' 바꿨어요.');
     }
   }
 
-  /* ---------- speech ---------- */
-  function speak(text, force) {
-    if (!state.tts || !('speechSynthesis' in window)) return;
-    const now = performance.now();
-    if (!force && now - state.ttsLastAt < TTS_COOLDOWN) return;
+  /* ---------- audio cues: soft Web Audio chime / calm TTS ---------- */
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (audioCtx) return audioCtx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { audioCtx = new AC(); } catch (e) { audioCtx = null; }
+    return audioCtx;
+  }
+  function primeAudio() {
+    const ctx = getAudioCtx();
+    if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+  }
+  function playChime(kind) {
+    const notes = CHIME_NOTES[kind] || CHIME_NOTES.confirm;
+    const ctx = getAudioCtx();
+    if (!ctx) return false;
+    try { if (ctx.state === 'suspended') ctx.resume(); } catch (e) {}
     try {
-      window.speechSynthesis.cancel();
+      const t0 = ctx.currentTime + 0.02;
+      const master = ctx.createGain();
+      master.gain.value = 0.9;
+      master.connect(ctx.destination);
+      for (const note of notes) {
+        const freq = note[0], delay = note[1], dur = note[2];
+        const start = t0 + delay;
+        const peak = 0.14;
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, start);
+        env.gain.exponentialRampToValueAtTime(peak, start + 0.025);      // fade-in 25ms
+        const holdEnd = Math.max(start + 0.04, start + dur - 0.38);
+        env.gain.setValueAtTime(peak, holdEnd);
+        env.gain.exponentialRampToValueAtTime(0.0001, start + dur);      // fade-out 380ms
+        env.connect(master);
+        const o1 = ctx.createOscillator();
+        o1.type = 'sine';
+        o1.frequency.setValueAtTime(freq, start);
+        o1.connect(env);
+        // glass / marimba body: soft octave partial that melts away quickly
+        const o2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        o2.type = 'sine';
+        o2.frequency.setValueAtTime(freq * 2, start);
+        g2.gain.setValueAtTime(0.16, start);
+        g2.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+        o2.connect(g2); g2.connect(env);
+        o1.start(start); o2.start(start);
+        o1.stop(start + dur + 0.04); o2.stop(start + 0.2);
+      }
+      state.cueStats.chimes++;
+      return true;
+    } catch (e) { return false; }
+  }
+  function speakText(text, interrupt) {
+    if (!('speechSynthesis' in window)) return false;
+    try {
+      if (interrupt !== false) window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ko-KR';
-      u.rate = 1.04;
-      u.pitch = 1.0;
+      u.rate = 0.93;
+      u.pitch = 0.88;
+      u.volume = 0.72;
       if (koVoice) u.voice = koVoice;
       window.speechSynthesis.speak(u);
-      state.ttsLastAt = now;
-    } catch (e) {}
+      state.cueStats.speaks++;
+      return true;
+    } catch (e) { return false; }
+  }
+  // 경고·시간 안내를 현재 오디오 모드로 전달 (무음이면 아무것도 하지 않음)
+  function emitCue(kind, text, force) {
+    if (state.audioMode === 'silent') return false;
+    const now = performance.now();
+    if (!force && now - state.cueLastAt < CUE_COOLDOWN) return false;
+    state.cueLastAt = now;
+    if (state.audioMode === 'chime') return playChime(kind);
+    return speakText(text, true);
+  }
+  // 모드 변경 같은 짧은 안내 (경고 쿨다운에는 영향 없음)
+  function announce(text) {
+    if (state.audioMode === 'silent') return;
+    primeAudio();
+    if (state.audioMode === 'chime') playChime('confirm');
+    else speakText(text, true);
   }
 
   /* ---------- wake lock ---------- */
@@ -1323,7 +1504,7 @@
     $('statusBadge').className = 'badge idle';
     resetGauges();
     $('guideBox').classList.remove('warn', 'bad');
-    setBanner('good', mode === 'demo' ? '데모 시뮬레이션이 시작돼요. 잠시 후 상황이 바뀌어요.' : '손을 가운데 박스 안에 두고 자세를 잡아 보세요.');
+    setBanner('good', mode === 'demo' ? '데모 시뮬레이션이 시작돼요. 잠시 후 상황이 바뀌어요.' : '작업물을 가운데 프레임 안에 두고 자세를 잡아 보세요.');
     setRecordBtn(false);
 
     resizeStage();
@@ -1348,7 +1529,7 @@
     state.startedAt = performance.now();
     state.goalNotified = false;
     state.thirtyNotified = false;
-    state.ttsLastSig = '';
+    state.cueLastSig = '';
     setRecordBtn(true);
     updateTimerUI();
     startTimerLoop();
@@ -1415,7 +1596,7 @@
     state.session = 'ready';
     state.goalNotified = false;
     state.thirtyNotified = false;
-    state.ttsLastSig = '';
+    state.cueLastSig = '';
     $('scoreNum').textContent = '--';
     $('statusBadge').textContent = '점검 중';
     $('statusBadge').className = 'badge idle';
@@ -1547,10 +1728,9 @@
     const sc = res.scores;
     const overall = Math.round(sc.overall);
     const tone = overall >= 76 ? 'good' : overall >= 50 ? 'warn' : 'bad';
-    const color = tone === 'good' ? 'var(--good)' : tone === 'warn' ? 'var(--warn)' : 'var(--bad)';
 
     $('scoreNum').textContent = String(overall);
-    $('scoreNum').style.color = color;
+    $('scoreNum').style.color = '';
     const badge = $('statusBadge');
     badge.textContent = tone === 'good' ? '좋음' : tone === 'warn' ? '주의' : '반려 위험';
     badge.className = 'badge ' + tone;
@@ -1594,33 +1774,33 @@
     } else if (recording) {
       text = res.scores.overall >= 76 ? '좋아요! 이대로 천천히 촬영하세요.' : '괜찮아요. 조금만 더 안정적으로 움직여 주세요.';
     } else {
-      text = res.scores.overall >= 76 ? '구도가 좋아요. 촬영 시작을 눌러 주세요.' : '손을 가운데 박스 안에 두고 자세를 잡아 보세요.';
+      text = res.scores.overall >= 76 ? '구도가 좋아요. 촬영 시작을 눌러 주세요.' : '작업물을 가운데 프레임 안에 두고 자세를 잡아 보세요.';
     }
 
     setBanner(tone, text);
 
-    // TTS: 경고와 시간 안내만, 6초 쿨다운 + 같은 경고 반복은 14초 간격
+    // 오디오 안내: 경고와 시간 안내만, 6초 쿨다운 + 같은 경고 반복은 14초 간격
     if (alertKey && alertKey !== 'goal' && alertKey !== 'thirty') {
       const sig = alertKey + ':' + sev;
       const now = performance.now();
-      if (state.tts && now - state.ttsLastAt >= TTS_COOLDOWN) {
-        if (sig !== state.ttsLastSig || now - state.ttsLastAt >= TTS_REPEAT_GAP) {
-          speak(text, false);
-          state.ttsLastSig = sig;
+      if (state.audioMode !== 'silent' && now - state.cueLastAt >= CUE_COOLDOWN) {
+        if (sig !== state.cueLastSig || now - state.cueLastAt >= CUE_REPEAT_GAP) {
+          emitCue(tone, text, false);
+          state.cueLastSig = sig;
         }
       }
     } else if (alertKey === 'goal') {
       if (!state.goalNotified) {
         state.goalNotified = true;
-        speak('목표 시간을 채웠어요. 지금 종료해도 좋아요.', true);
+        emitCue('goal', '목표 시간을 채웠어요. 지금 종료해도 좋아요.', true);
       }
     } else if (alertKey === 'thirty') {
       if (!state.thirtyNotified) {
         state.thirtyNotified = true;
-        speak('30초 남았어요. 마무리해 주세요.', true);
+        emitCue('thirty', '30초 남았어요. 마무리해 주세요.', true);
       }
     } else {
-      state.ttsLastSig = '';
+      state.cueLastSig = '';
     }
   }
 
@@ -1713,15 +1893,16 @@
 
   function showReport(elapsedMs) {
     const r = buildReport(elapsedMs);
-    const toneColor = r.tone === 'good' ? 'var(--good)' : r.tone === 'warn' ? 'var(--warn)' : 'var(--bad)';
 
     $('rScore').textContent = String(r.avgOverall);
-    $('rScore').style.color = toneColor;
+    $('rScore').style.color = '';
     const v = $('rVerdict');
     v.textContent = '통과 예상 · ' + r.verdict;
     v.className = 'verdict ' + r.tone;
     $('rNote').textContent = r.note;
 
+    const rAudio = $('rAudio');
+    if (rAudio) rAudio.textContent = AUDIO_LABELS[state.audioMode] || AUDIO_LABELS.chime;
     const rMode = $('rMode');
     if (rMode) {
       rMode.textContent = '';
@@ -1796,7 +1977,7 @@
     const ch = cvs.clientHeight || window.innerHeight;
     const w = Math.max(2, Math.round(cw * dpr));
     const h = Math.max(2, Math.round(ch * dpr));
-    if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h; }
+    if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h; demoBackdrops.clear(); }
   }
 
   function updateGuideBox() {
@@ -1812,42 +1993,377 @@
     boxEl.style.height = ((box.y1 - box.y0) * 100).toFixed(2) + '%';
   }
 
-  function roundRectPath(ctx, x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
+  /* ---------- demo simulation: minimal high-key studio still-life ---------- */
+  const demoBackdrops = new Map();
+
+  function bakeBackdrop(W, H, b) {
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const col = (r, g, bl, a) => 'rgba(' + Math.round(Math.min(255, r * b)) + ',' +
+      Math.round(Math.min(255, g * b)) + ',' + Math.round(Math.min(255, bl * b)) + ',' +
+      (a == null ? 1 : a) + ')';
+    const horizon = H * 0.42;
+    const tiny = Math.min(W, H) < 100;
+
+    // warm greige studio wall
+    const wall = x.createLinearGradient(0, 0, W * 0.3, horizon);
+    wall.addColorStop(0, col(194, 189, 180));
+    wall.addColorStop(1, col(152, 147, 139));
+    x.fillStyle = wall;
+    x.fillRect(0, 0, W, horizon + 1);
+
+    // fluted plaster wall: soft vertical ribs across the backdrop
+    if (!tiny) {
+      const flN = 22;
+      const fw = W / flN;
+      for (let i = 0; i < flN; i++) {
+        const fx0 = i * fw;
+        const gBand = x.createLinearGradient(fx0, 0, fx0 + fw, 0);
+        gBand.addColorStop(0, col(26, 22, 17, 0));
+        gBand.addColorStop(0.40, col(255, 250, 240, 0.46));
+        gBand.addColorStop(0.52, col(26, 22, 17, 0.46));
+        gBand.addColorStop(1, col(26, 22, 17, 0));
+        x.fillStyle = gBand;
+        x.fillRect(fx0, 0, fw + 1, horizon);
+      }
+    }
+
+    // soft key light from upper-left
+    const glow = x.createRadialGradient(W * 0.30, H * 0.15, 0, W * 0.30, H * 0.15, Math.max(W, H) * 0.62);
+    glow.addColorStop(0, col(255, 250, 240, 0.40));
+    glow.addColorStop(0.55, col(255, 250, 240, 0.10));
+    glow.addColorStop(1, col(255, 250, 240, 0));
+    x.fillStyle = glow;
+    x.fillRect(0, 0, W, H);
+
+    // diagonal window light band (soft gobo)
+    x.save();
+    x.translate(W * 0.70, H * 0.16);
+    x.rotate(-0.44);
+    const band = x.createLinearGradient(-W * 0.44, 0, W * 0.44, 0);
+    band.addColorStop(0, col(255, 252, 246, 0));
+    band.addColorStop(0.5, col(255, 252, 246, 0.15));
+    band.addColorStop(1, col(255, 252, 246, 0));
+    x.fillStyle = band;
+    x.fillRect(-W * 0.44, -H * 0.5, W * 0.88, H * 0.74);
+    x.restore();
+
+    // studio window light panes falling on the wall (soft but defined edges)
+    if (!tiny) {
+      x.save();
+      x.translate(W * 0.66, H * 0.15);
+      x.rotate(-0.28);
+      const panes = [
+        [-W * 0.30, -H * 0.13, W * 0.26, H * 0.11],
+        [-W * 0.02, -H * 0.14, W * 0.26, H * 0.12],
+        [-W * 0.30, H * 0.00, W * 0.26, H * 0.12],
+        [-W * 0.02, -H * 0.00, W * 0.26, H * 0.13]
+      ];
+      for (const pn of panes) {
+        x.fillStyle = col(255, 252, 246, 0.15);
+        x.beginPath(); x.roundRect(pn[0], pn[1], pn[2], pn[3], Math.min(pn[2], pn[3]) * 0.06); x.fill();
+        x.strokeStyle = col(255, 252, 246, 0.22);
+        x.lineWidth = Math.max(1.5, W * 0.004);
+        x.stroke();
+      }
+      x.restore();
+    }
+
+    // out-of-focus bokeh discs
+    const bokeh = [
+      [0.15, 0.13, 0.070, 0.18], [0.27, 0.085, 0.042, 0.24], [0.80, 0.12, 0.080, 0.18],
+      [0.88, 0.23, 0.046, 0.15], [0.67, 0.065, 0.030, 0.20], [0.07, 0.27, 0.038, 0.13],
+      [0.93, 0.35, 0.034, 0.11]
+    ];
+    for (const bk of bokeh) {
+      const r = bk[2] * W * 1.7;
+      const g = x.createRadialGradient(bk[0] * W, bk[1] * H, r * 0.15, bk[0] * W, bk[1] * H, r);
+      g.addColorStop(0, col(255, 250, 238, bk[3]));
+      g.addColorStop(0.72, col(255, 250, 238, bk[3] * 0.7));
+      g.addColorStop(1, col(255, 250, 238, 0));
+      x.fillStyle = g;
+      x.beginPath(); x.arc(bk[0] * W, bk[1] * H, r, 0, Math.PI * 2); x.fill();
+    }
+
+    // matte stone table
+    const table = x.createLinearGradient(0, horizon, 0, H);
+    table.addColorStop(0, col(174, 168, 158));
+    table.addColorStop(0.4, col(148, 142, 132));
+    table.addColorStop(1, col(104, 99, 92));
+    x.fillStyle = table;
+    x.fillRect(0, horizon, W, H - horizon);
+
+    // horizon seam: thin light edge + soft shadow
+    const seamH = Math.max(10, H * 0.016);
+    const seam = x.createLinearGradient(0, horizon - 2, 0, horizon + seamH);
+    seam.addColorStop(0, col(255, 250, 240, 0));
+    seam.addColorStop(0.22, col(255, 250, 240, 0.34));
+    seam.addColorStop(0.38, col(38, 34, 28, 0.18));
+    seam.addColorStop(1, col(38, 34, 28, 0));
+    x.fillStyle = seam;
+    x.fillRect(0, horizon - 2, W, seamH + 2);
+
+    // fine linen weave on the table (subtle texture)
+    if (!tiny) {
+      x.save();
+      x.strokeStyle = col(246, 241, 231, 0.55);
+      x.lineWidth = Math.max(1, W * 0.0026);
+      for (let yy = horizon + H * 0.03; yy < H; yy += H * 0.022) {
+        x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke();
+      }
+      x.strokeStyle = col(28, 24, 18, 0.34);
+      for (let xx = W * 0.014; xx < W; xx += W * 0.040) {
+        x.beginPath(); x.moveTo(xx, horizon + 4); x.lineTo(xx, H); x.stroke();
+      }
+      x.restore();
+    }
+
+    // fine surface sheen lines on the table
+    if (!tiny) {
+      x.save();
+      x.globalAlpha = 0.14;
+      x.strokeStyle = col(245, 240, 232);
+      x.lineWidth = Math.max(1, W * 0.002);
+      for (let i = 0; i < 22; i++) {
+        const yy = horizon + (H - horizon) * (0.055 + i * 0.042);
+        x.beginPath();
+        x.moveTo(0, yy);
+        x.bezierCurveTo(W * 0.3, yy + H * 0.003, W * 0.7, yy - H * 0.003, W, yy + H * 0.002);
+        x.stroke();
+      }
+      x.restore();
+    }
+
+    // static film grain (deterministic tile — does not change across frames)
+    if (!tiny) {
+      const gs = 96;
+      const tile = document.createElement('canvas');
+      tile.width = gs; tile.height = gs;
+      const tg = tile.getContext('2d');
+      const img = tg.createImageData(gs, gs);
+      let seed = 20261224;
+      for (let i = 0; i < gs * gs; i++) {
+        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+        const v = (seed >> 8) & 255;
+        img.data[i * 4] = v; img.data[i * 4 + 1] = v; img.data[i * 4 + 2] = v;
+        img.data[i * 4 + 3] = 30;
+      }
+      tg.putImageData(img, 0, 0);
+      x.save();
+      x.globalAlpha = 0.5;
+      x.fillStyle = x.createPattern(tile, 'repeat');
+      x.fillRect(0, 0, W, H);
+      x.restore();
+    }
+
+    // gentle vignette
+    const vg = x.createRadialGradient(W / 2, H * 0.46, Math.min(W, H) * 0.34, W / 2, H * 0.5, Math.max(W, H) * 0.80);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.28)');
+    x.fillStyle = vg;
+    x.fillRect(0, 0, W, H);
+    return c;
   }
 
-  function drawHand(ctx, x, y, rx, ry, rot, color, shade) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.fillStyle = 'rgba(30,20,12,0.22)';
-    ctx.beginPath(); ctx.ellipse(rx * 0.08, ry * 0.14, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-    // finger lines
-    ctx.strokeStyle = shade;
-    ctx.lineWidth = Math.max(1, ry * 0.09);
-    ctx.lineCap = 'round';
-    for (let i = -1; i <= 1; i++) {
-      ctx.beginPath();
-      ctx.moveTo(rx * 0.25, i * ry * 0.42);
-      ctx.lineTo(rx * 0.78, i * ry * 0.46);
-      ctx.stroke();
+  function getBackdrop(W, H, b) {
+    const key = W + 'x' + H + '|' + b;
+    let c = demoBackdrops.get(key);
+    if (!c) {
+      c = bakeBackdrop(W, H, b);
+      if (demoBackdrops.size >= 8) demoBackdrops.clear();
+      demoBackdrops.set(key, c);
     }
-    // thumb
-    ctx.fillStyle = shade;
-    ctx.beginPath(); ctx.ellipse(-rx * 0.18, -ry * 0.62, rx * 0.42, ry * 0.30, 0.5, 0, Math.PI * 2); ctx.fill();
+    return c;
+  }
+
+  function drawStillLife(ctx, W, H, t, sc, box, b) {
+    const id = sc.id;
+    const col = (r, g, bl, a) => 'rgba(' + Math.round(Math.min(255, r * b)) + ',' +
+      Math.round(Math.min(255, g * b)) + ',' + Math.round(Math.min(255, bl * b)) + ',' +
+      (a == null ? 1 : a) + ')';
+    const tiny = Math.min(W, H) < 100;
+    const fold = Math.sin(t * 1.4);
+
+    let hxN = (box.x0 + box.x1) / 2;
+    let hyN = box.y0 + (box.y1 - box.y0) * 0.44;
+    let scale = 1;
+    if (id === 'framing') {
+      hxN = 0.19 + Math.sin(t * 3.4) * 0.07;
+      hyN = 0.125 + Math.cos(t * 2.9) * 0.04;
+      scale = 0.80;
+    } else if (id === 'shake') {
+      const fr = Math.floor(t * 60);
+      hxN += Math.sin(t * 6.2) * 0.06 + (hash1(fr + 71) - 0.5) * 0.16;
+      hyN += Math.cos(t * 5.4) * 0.05 + (hash1(fr + 79) - 0.5) * 0.10;
+      scale = 1 + (hash1(fr + 83) - 0.5) * 0.18;
+    } else if (id === 'good' || id === 'dark' || id === 'over' || id === 'blur') {
+      hxN += Math.sin(t * 1.2) * 0.010;
+      hyN += Math.cos(t * 1.05) * 0.006;
+    }
+
+    const bw = (box.x1 - box.x0) * W;
+    const bh = (box.y1 - box.y0) * H;
+    const cx = hxN * W, cy = hyN * H;
+    const u = Math.min(bw, bh * 1.15) * scale;
+
+    // soft contact shadow under the tray
+    const shR = u * 0.58;
+    ctx.save();
+    ctx.translate(cx + u * 0.02, cy + u * 0.21);
+    ctx.scale(1, 0.5);
+    const sh = ctx.createRadialGradient(0, 0, shR * 0.18, 0, 0, shR);
+    sh.addColorStop(0, 'rgba(22,18,14,0.36)');
+    sh.addColorStop(0.55, 'rgba(22,18,14,0.16)');
+    sh.addColorStop(1, 'rgba(22,18,14,0)');
+    ctx.fillStyle = sh;
+    ctx.beginPath(); ctx.arc(0, 0, shR, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // ribbed round placemat (ellipse)
+    const rx = u * 0.50, ry = u * 0.215;
+    ctx.save();
+    ctx.translate(cx, cy + u * 0.09);
+    const trayGrad = ctx.createLinearGradient(-rx, -ry, rx, ry);
+    trayGrad.addColorStop(0, col(204, 195, 178));
+    trayGrad.addColorStop(1, col(134, 126, 112));
+    ctx.fillStyle = trayGrad;
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = col(242, 236, 224, 0.9);
+    ctx.lineWidth = Math.max(1, u * 0.009);
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
+    if (!tiny) {
+      const nRibs = 46;
+      for (let i = 1; i < nRibs; i++) {
+        const fx = -rx + (rx * 2) * (i / nRibs);
+        ctx.strokeStyle = i % 2 === 0 ? col(40, 36, 30, 0.92) : col(250, 245, 235, 0.90);
+        ctx.lineWidth = Math.max(1, u * 0.0055);
+        ctx.beginPath();
+        ctx.moveTo(fx, -ry);
+        ctx.lineTo(fx, ry);
+        ctx.stroke();
+      }
+      for (let j = 1; j <= 5; j++) {
+        const fy = -ry + (ry * 2) * (j / 6);
+        ctx.strokeStyle = col(36, 32, 27, 0.72);
+        ctx.lineWidth = Math.max(1, u * 0.005);
+        ctx.beginPath();
+        ctx.moveTo(-rx, fy);
+        ctx.lineTo(rx, fy);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    ctx.restore();
+
+    // ceramic bowl
+    const r = u * 0.315;
+    const bx = cx, by = cy - u * 0.03;
+    const body = ctx.createRadialGradient(bx - r * 0.36, by - r * 0.42, r * 0.06, bx, by, r * 1.06);
+    body.addColorStop(0, col(250, 247, 241));
+    body.addColorStop(0.5, col(226, 221, 212));
+    body.addColorStop(1, col(166, 160, 150));
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.ellipse(bx, by, r, r * 0.94, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = col(253, 251, 247, 0.95);
+    ctx.lineWidth = Math.max(1.2, u * 0.010);
+    ctx.beginPath(); ctx.ellipse(bx, by, r, r * 0.94, 0, 0, Math.PI * 2); ctx.stroke();
+
+    // bowl inner well
+    const well = ctx.createRadialGradient(bx + r * 0.18, by + r * 0.12, r * 0.05, bx, by + r * 0.02, r * 0.68);
+    well.addColorStop(0, col(140, 133, 122));
+    well.addColorStop(0.7, col(84, 78, 70));
+    well.addColorStop(1, col(48, 44, 39));
+    ctx.fillStyle = well;
+    ctx.beginPath(); ctx.ellipse(bx, by + r * 0.02, r * 0.68, r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+    // soft inner-wall reflection (soft ceramic sheen)
+    ctx.strokeStyle = col(240, 236, 226, 0.30);
+    ctx.lineWidth = Math.max(1, u * 0.014);
+    ctx.beginPath(); ctx.ellipse(bx - r * 0.10, by + r * 0.02, r * 0.52, r * 0.46, 0, Math.PI * 1.02, Math.PI * 1.46); ctx.stroke();
+    ctx.strokeStyle = col(238, 232, 221, 0.85);
+    ctx.lineWidth = Math.max(1, u * 0.008);
+    ctx.beginPath(); ctx.ellipse(bx, by + r * 0.02, r * 0.68, r * 0.62, 0, Math.PI * 0.98, Math.PI * 1.62); ctx.stroke();
+
+    // fluted ceramic detail: fine radial grooves between well and rim
+    if (!tiny) {
+      const flutes = 26;
+      for (let i = 0; i < flutes; i++) {
+        const a = (i / flutes) * Math.PI * 2;
+        const c0 = Math.cos(a), s0 = Math.sin(a);
+        ctx.strokeStyle = i % 2 === 0 ? col(255, 252, 246, 0.72) : col(56, 51, 45, 0.68);
+        ctx.lineWidth = Math.max(1, u * 0.0048);
+        ctx.beginPath();
+        ctx.moveTo(bx + c0 * r * 0.72, by + s0 * r * 0.66);
+        ctx.lineTo(bx + c0 * r * 0.955, by + s0 * r * 0.90);
+        ctx.stroke();
+      }
+    }
+
+    // focus ring segments + fine gauge ticks around the bowl (camera AF feel)
+    if (!tiny) {
+      ctx.strokeStyle = col(255, 255, 255, 0.82);
+      ctx.lineWidth = Math.max(1, u * 0.006);
+      const fr = r * 1.09;
+      for (let q = 0; q < 4; q++) {
+        const a0 = q * Math.PI / 2 + 0.22 + fold * 0.004;
+        ctx.beginPath();
+        ctx.ellipse(bx, by, fr, fr * 0.94, 0, a0, a0 + 0.44);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = col(255, 255, 255, 0.68);
+      ctx.lineWidth = Math.max(1, u * 0.0045);
+      for (let i = 0; i < 36; i++) {
+        const a = (i / 36) * Math.PI * 2;
+        const c0 = Math.cos(a), s0 = Math.sin(a);
+        ctx.beginPath();
+        ctx.moveTo(bx + c0 * r * 1.01, by + s0 * r * 0.94 * 1.01);
+        ctx.lineTo(bx + c0 * r * 1.055, by + s0 * r * 0.94 * 1.055);
+        ctx.stroke();
+      }
+    }
+
+    // slim matte spoon resting to the right
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.44);
+    ctx.strokeStyle = col(52, 49, 44);
+    ctx.lineWidth = Math.max(1.5, u * 0.016);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(u * 0.25, u * 0.135);
+    ctx.lineTo(u * 0.475, u * 0.135);
+    ctx.stroke();
+    ctx.fillStyle = col(62, 59, 53);
+    ctx.beginPath(); ctx.ellipse(u * 0.505, u * 0.135, u * 0.052, u * 0.034, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = col(214, 208, 196, 0.62);
+    ctx.lineWidth = Math.max(1, u * 0.0055);
+    ctx.beginPath();
+    ctx.moveTo(u * 0.26, u * 0.130);
+    ctx.lineTo(u * 0.455, u * 0.130);
+    ctx.moveTo(u * 0.478, u * 0.123);
+    ctx.lineTo(u * 0.528, u * 0.126);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const triWave = (t, period) => { const u = t / period; return 4 * Math.abs(u - Math.floor(u + 0.5)) - 1; };
+  const hash1 = (n) => {
+    let x = (Math.floor(n) | 0) * 374761393 + 668265263;
+    x = Math.imul(x ^ (x >>> 13), 1274126177);
+    x = x ^ (x >>> 16);
+    return ((x >>> 0) % 1000000) / 1000000;
+  };
+
+  function drawShakePass(ctx, base, W, H, t, sc, box, b, jx, jy, rot, zoom) {
+    ctx.save();
+    ctx.translate(W / 2 + jx, H / 2 + jy);
+    ctx.rotate(rot);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-W / 2, -H / 2);
+    ctx.drawImage(base, -W * 0.60, -H * 0.48, W * 2.20, H * 1.96);
+    drawStillLife(ctx, W, H, t, sc, box, b);
     ctx.restore();
   }
 
@@ -1857,171 +2373,37 @@
 
     if (id === 'dark') b = 0.20;
     else if (id === 'over') { b = 1.30; white = 0.60; }
+    let shRot = 0, shZoom = 1, shFlick = 0;
     if (id === 'shake') {
-      jx = (Math.sin(t * 12.6) * 0.62 + Math.sin(t * 7.3) * 0.38) * W * 0.34;
-      jy = (Math.cos(t * 11.3) * 0.62 + Math.sin(t * 6.1) * 0.38) * H * 0.22;
+      // 손떨림 느낌의 빠른 진동 + 매 프레임 미세한 램덤 요동 (분석 샘플링 간격과 무관하게 항상 크게 흔들림)
+      const fr = Math.floor(t * 60);
+      const r1 = hash1(fr + 1), r2 = hash1(fr + 7), r3 = hash1(fr + 13), r4 = hash1(fr + 21), r5 = hash1(fr + 33);
+      jx = (triWave(t, 0.36) * 0.45 + (r1 * 2 - 1) * 0.55) * W * 0.40;
+      jy = (triWave(t, 0.41) * 0.45 + (r2 * 2 - 1) * 0.55) * H * 0.26;
+      shRot = (triWave(t, 0.44) * 0.45 + (r3 * 2 - 1) * 0.55) * 0.12;
+      shZoom = 1 + (triWave(t, 0.52) * 0.45 + (r4 * 2 - 1) * 0.55) * 0.11;
+      shFlick = r5 * 2 - 1;
     }
-    const col = (r, g, bl) => 'rgb(' +
-      Math.round(Math.min(255, r * b)) + ',' +
-      Math.round(Math.min(255, g * b)) + ',' +
-      Math.round(Math.min(255, bl * b)) + ')';
 
-    ctx.save();
+    const base = getBackdrop(W, H, b);
+
     if (id === 'shake') {
-      ctx.translate(W / 2 + jx, H / 2 + jy);
-      ctx.rotate(Math.sin(t * 9.7) * 0.080);
-      const zs = 1 + Math.sin(t * 6.9) * 0.065;
-      ctx.scale(zs, zs);
-      ctx.translate(-W / 2, -H / 2);
+      drawShakePass(ctx, base, W, H, t, sc, box, b, jx, jy, shRot, shZoom);
+      // 흔들릴 때 카메라 자동노출이 흔들리는 느낌의 미세한 밝기 요동
+      if (shFlick >= 0) ctx.fillStyle = 'rgba(255,250,244,' + (0.12 * shFlick).toFixed(3) + ')';
+      else ctx.fillStyle = 'rgba(12,10,8,' + (0.13 * -shFlick).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
     } else {
-      ctx.translate(jx, jy);
+      ctx.save();
+      ctx.drawImage(base, 0, 0, W, H);
+      drawStillLife(ctx, W, H, t, sc, box, b);
+      ctx.restore();
     }
-    const ox = id === 'shake' ? -W * 0.50 : -W * 0.06;
-    const oy = id === 'shake' ? -H * 0.38 : -H * 0.06;
-    const WW = id === 'shake' ? W * 2.00 : W * 1.12;
-    const HH = id === 'shake' ? H * 1.76 : H * 1.12;
-
-    // 벽
-    const wallGrad = ctx.createLinearGradient(0, 0, 0, H * 0.52);
-    wallGrad.addColorStop(0, col(198, 192, 182));
-    wallGrad.addColorStop(1, col(172, 164, 152));
-    ctx.fillStyle = wallGrad;
-    ctx.fillRect(ox, oy, WW, H * 0.54 - oy);
-    // 벽지 세로 무늬 (사람이 지나갈 때도 배경 대비가 살아 있게)
-    ctx.fillStyle = col(214, 208, 198);
-    const wpW = Math.max(2, WW * 0.022);
-    for (let i = 0; i * WW * 0.088 < WW; i++) {
-      ctx.fillRect(ox + i * WW * 0.088, oy, wpW, H * 0.54 - oy);
-    }
-
-    // 액자 (벽 장식, 벽과 비슷한 밝기로 역광 오탐 방지)
-    ctx.fillStyle = col(204, 198, 188);
-    ctx.fillRect(ox + WW * 0.68, oy, WW * 0.32, H * 0.34 - oy);
-    ctx.strokeStyle = col(150, 140, 128);
-    ctx.lineWidth = Math.max(1, W * 0.006);
-    ctx.strokeRect(ox + WW * 0.68, oy, WW * 0.32, H * 0.34 - oy);
-    ctx.beginPath();
-    ctx.moveTo(ox + WW * 0.68, H * 0.17); ctx.lineTo(ox + WW, H * 0.17);
-    ctx.stroke();
-
-    // 벽 선반
-    ctx.fillStyle = col(148, 138, 126);
-    ctx.fillRect(ox, H * 0.505, WW, Math.max(1, H * 0.005));
-
-    // 테이블
-    const tableGrad = ctx.createLinearGradient(0, H * 0.5, 0, H);
-    tableGrad.addColorStop(0, col(172, 130, 92));
-    tableGrad.addColorStop(1, col(126, 90, 60));
-    ctx.fillStyle = tableGrad;
-    ctx.fillRect(ox, H * 0.50, WW, id === 'shake' ? H * 0.78 : H * 0.62);
-
-    // 나뭇결 선 (선명도·흔들림용 디테일)
-    ctx.strokeStyle = col(98, 66, 40);
-    ctx.lineWidth = Math.max(1, H * 0.006);
-    for (let i = 0; i < 11; i++) {
-      const yy = H * (0.545 + i * 0.044) + Math.sin(i * 1.7) * H * 0.008;
-      ctx.beginPath();
-      ctx.moveTo(ox, yy);
-      ctx.bezierCurveTo(W * 0.3, yy + H * 0.012, W * 0.7, yy - H * 0.012, ox + WW, yy + H * 0.004);
-      ctx.stroke();
-    }
-
-    // 손·수건 위치 (정규화 좌표 → 픽셀)
-    let hxN = (box.x0 + box.x1) / 2;
-    let hyN = box.y0 + (box.y1 - box.y0) * 0.42;
-    let spreadN = (box.x1 - box.x0) * 0.24;
-    const fold = Math.sin(t * 1.5);
-    let towelScale = 1;
-
-    if (id === 'framing') {
-      hxN = 0.18 + Math.sin(t * 3.4) * 0.07;
-      hyN = 0.12 + Math.cos(t * 2.8) * 0.04;
-      spreadN = 0.075;
-      towelScale = 1.05;
-    } else if (id === 'shake') {
-      hxN += Math.sin(t * 6.2) * 0.12;
-      hyN += Math.cos(t * 5.4) * 0.085;
-    } else if (id === 'good' || id === 'dark' || id === 'over' || id === 'blur') {
-      hxN += Math.sin(t * 1.2) * 0.006;
-    }
-
-    const hx = hxN * W;
-    const hy = hyN * H;
-    const spread = spreadN * W;
-    const bw = box.x1 - box.x0;
-    const bh = box.y1 - box.y0;
-    const tw = bw * W * 0.58 * towelScale;
-    const th = bh * H * 0.62 * towelScale;
-    const tx = hx - tw / 2;
-    const ty = hy - th / 2 + th * 0.24;
-
-    // 수건 그림자
-    ctx.fillStyle = 'rgba(28,18,10,0.26)';
-    roundRectPath(ctx, tx + W * 0.008, ty + H * 0.012, tw, th, Math.min(tw, th) * 0.14);
-    ctx.fill();
-
-    // 수건
-    const clothGrad = ctx.createLinearGradient(tx, ty, tx + tw, ty + th);
-    clothGrad.addColorStop(0, col(86, 178, 158));
-    clothGrad.addColorStop(1, col(48, 126, 112));
-    ctx.fillStyle = clothGrad;
-    roundRectPath(ctx, tx, ty, tw, th, Math.min(tw, th) * 0.14);
-    ctx.fill();
-
-    // 수건 줄무늬 (잘게 그어 선명도·흔들림 디테일 확보)
-    ctx.save();
-    roundRectPath(ctx, tx, ty, tw, th, Math.min(tw, th) * 0.14);
-    ctx.clip();
-    ctx.strokeStyle = col(236, 250, 244);
-    ctx.lineWidth = Math.max(2, Math.min(W, H) * 0.017);
-    for (let i = -2; i < 14; i++) {
-      const u = (i * 0.082 + fold * 0.015) * tw;
-      ctx.beginPath();
-      ctx.moveTo(tx + u, ty);
-      ctx.lineTo(tx + u + tw * 0.10, ty + th);
-      ctx.stroke();
-    }
-    // 가로 결
-    ctx.lineWidth = Math.max(1.5, Math.min(W, H) * 0.009);
-    for (let j = 1; j < 7; j++) {
-      const v = ty + th * (j / 7);
-      ctx.beginPath();
-      ctx.moveTo(tx, v);
-      ctx.lineTo(tx + tw, v + th * 0.02);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // 손
-    const hr = Math.min(W, H) * 0.085 * (portrait ? 1.0 : 0.92);
-    const dirx = id === 'framing' ? 0.72 : 1;
-    const lx = hx - spread * dirx - fold * spread * 0.22;
-    const rx = hx + spread * dirx + fold * spread * 0.22;
-    const lyy = hy + th * 0.10 + (portrait ? H * 0.015 : H * 0.03);
-    drawHand(ctx, lx, lyy + fold * hr * 0.28, hr * 1.18, hr, -0.5, col(228, 178, 142), col(186, 130, 96));
-    drawHand(ctx, rx, lyy - fold * hr * 0.28, hr * 1.18, hr, 0.5, col(228, 178, 142), col(186, 130, 96));
-
-    // 컵 (박스 밖 오른쪽 위)
-    ctx.fillStyle = 'rgba(30,20,12,0.20)';
-    ctx.beginPath(); ctx.ellipse(W * 0.83 + W * 0.006, H * 0.455 + H * 0.008, W * 0.056, W * 0.030, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = col(240, 238, 232);
-    ctx.beginPath(); ctx.ellipse(W * 0.83, H * 0.452, W * 0.056, W * 0.030, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = col(168, 160, 150);
-    ctx.beginPath(); ctx.ellipse(W * 0.83, H * 0.452, W * 0.040, W * 0.020, 0, 0, Math.PI * 2); ctx.fill();
-
-    ctx.restore();
 
     if (white > 0) {
       ctx.fillStyle = 'rgba(255,255,255,' + white + ')';
       ctx.fillRect(0, 0, W, H);
     }
-
-    // 비네팅
-    const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.30, W / 2, H / 2, Math.max(W, H) * 0.78);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(0,0,0,0.34)');
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, W, H);
   }
 
   function startDemoLoop() {
@@ -2086,15 +2468,16 @@
 
     const savedGoal = Number(loadPref('goal'));
     if ([5, 15, 20].includes(savedGoal)) { state.goalMin = savedGoal; state.goal = savedGoal * 60; }
-    const savedTts = loadPref('tts');
-    if (savedTts === '0') state.tts = false;
+    const savedAudio = loadPref('audio');
+    if (AUDIO_MODES.indexOf(savedAudio) !== -1) state.audioMode = savedAudio;
+    else if (loadPref('tts') === '0') state.audioMode = 'silent'; // 기존 ON/OFF 설정 이전
     const savedSens = loadPref('sensitivity');
     if (CoachCore.SENSITIVITY[savedSens]) {
       state.sensitivity = savedSens;
       state.tracker.setSensitivity(savedSens);
     }
     applyGoalUI();
-    applyTtsUI();
+    applyAudioUI();
     applySensUI();
 
     document.querySelectorAll('.goal-chip').forEach((b) => {
@@ -2103,15 +2486,23 @@
     document.querySelectorAll('.mode-chip').forEach((b) => {
       b.addEventListener('click', () => setSensitivity(b.dataset.sens));
     });
+    document.querySelectorAll('[data-audio]').forEach((b) => {
+      b.addEventListener('click', () => setAudioMode(b.dataset.audio));
+    });
     $('btnStartCam').addEventListener('click', startLive);
     $('btnStartDemo').addEventListener('click', startDemo);
     $('btnBack').addEventListener('click', handleBack);
     $('btnSwitchCam').addEventListener('click', switchCamera);
     $('btnSens').addEventListener('click', toggleSensitivity);
-    $('btnTts').addEventListener('click', toggleTts);
+    $('btnAudio').addEventListener('click', cycleAudio);
     $('btnRecord').addEventListener('click', onRecordClick);
     $('btnRetry').addEventListener('click', retryRecording);
     $('btnGoHome').addEventListener('click', goHome);
+    // 사용자 제스처 시점에 Web Audio를 깨워 둔다 (자동 재생 정책 대응)
+    ['btnStartCam', 'btnStartDemo', 'btnRecord', 'btnAudio', 'btnSens'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('click', primeAudio, true);
+    });
 
     window.addEventListener('resize', () => { resizeStage(); });
     window.addEventListener('orientationchange', () => {
@@ -2129,8 +2520,16 @@
     core: CoachCore,
     state: state,
     alerts: ALERTS,
+    audioModes: AUDIO_MODES,
+    chimeNotes: CHIME_NOTES,
     get sensitivity() { return state.sensitivity; },
     setSensitivity(id, opts) { setSensitivity(id, opts); return state.sensitivity; },
+    get audio() { return state.audioMode; },
+    setAudio(mode, opts) { setAudioMode(mode, opts); return state.audioMode; },
+    cycleAudio() { cycleAudio(); return state.audioMode; },
+    playChime(kind) { return playChime(kind); },
+    pickKoVoice: pickKoVoice,
+    get cueStats() { return Object.assign({}, state.cueStats); },
     jumpDemo(id) {
       const i = DEMO_SCENES.findIndex((s) => s.id === id);
       if (i < 0) return false;
