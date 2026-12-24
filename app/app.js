@@ -1150,6 +1150,10 @@
     if (!('serviceWorker' in navigator)) return;
     const httpish = location.protocol === 'https:' || location.protocol === 'http:';
     if (!httpish) return;
+    // PWA 배포(github.io)와 로컬 확인에서만 등록 — Pickle 미니앱 내부 실행에서는 캐시 대신 항상 최신 파일을 쓴다
+    const h = location.hostname || '';
+    const allowed = /(^|\.)github\.io$/.test(h) || h === 'localhost' || h === '127.0.0.1';
+    if (!allowed) return;
     try {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     } catch (e) {}

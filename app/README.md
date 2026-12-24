@@ -20,7 +20,7 @@ sonil-app/
 ├── app.js              탭 렌더링 · localStorage 상태 · 미션/제출/수익/프로필 로직
 ├── coach.js            AI 촬영 코치(CoachCore 분석 엔진 · 차임/음성/무음 · 데모 시뮬레이션 · 품질 리포트)
 ├── manifest.json       PWA 매니페스트 (name: SONIL — 손일, standalone, #09090B, start_url: ./)
-├── sw.js               오프라인 캐시 서비스 워커 (버전 태깅 sonil-app-v1.0.0 · 상대경로)
+├── sw.js               오프라인 캐시 서비스 워커 (버전 태깅 sonil-app-v1.0.0 · 상대경로 · github.io/localhost에서만 등록, Pickle 미니앱 실행에서는 항상 최신 파일)
 ├── icons/              SONIL 모노그램 아이콘 (icon.svg · icon-192.png · icon-512.png · apple-touch-icon.png)
 ├── README.md           이 문서
 └── qa/                 검수 스크립트와 QA 스크린샷 (배포·미니앱 번들에서 제외)
