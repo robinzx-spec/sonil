@@ -64,7 +64,7 @@ sonil-app/
 - 승인률 높이는 체크리스트 4항목(진행률·저장) — 초광각 0.5x · 헤드마운트 각도 · 음성/GPS 제거 · 촬영 금지 공간
 - 내 기기 호환성 카드(기기 선택 + 브라우저 카메라/HTTPS/오디오/저장 자동 진단)
 - 홈 화면에 앱처럼 추가(PWA 설치 — `beforeinstallprompt` 버튼 + Android/iPhone 수동 안내)
-- AI 촬영 코치 단독 링크(`../coach/`), 샘플 데이터 복원 / 전체 초기화(두 번 눌러 확인)
+- AI 촬영 코치 단독 링크(`../coach/` → `https://robinzx-spec.github.io/sonil/coach/`), 샘플 데이터 복원 / 전체 초기화(두 번 눌러 확인)
 - 개인정보 보호 안내
 
 ## 저장 키 (localStorage)
