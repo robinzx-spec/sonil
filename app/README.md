@@ -23,6 +23,7 @@ sonil-app/
 ├── manifest.json       PWA 매니페스트 (name: SONIL — 손일, standalone, #FAF9F7, start_url: ./)
 ├── sw.js               오프라인 캐시 서비스 워커 (sonil-app-v2.0.0 · 실사 사진 포함 프리캐시 · github.io/localhost에서만 등록)
 ├── icons/              SONIL 모노그램 아이콘 (icon.svg · icon-192.png · icon-512.png · apple-touch-icon.png)
+├── legal/              법무 페이지 3종 (privacy.html · terms.html · data-deletion.html · legal.css) — Play 스토어 필수 URL
 ├── assets/             실사 사진 에셋 + favicon.svg
 │   ├── hero-pov-towel.webp      홈페이지 히어로 (온보딩 1 · 빨래 개기 미션)
 │   ├── pov-kitchen-dishes.webp  홈페이지 예시 (온보딩 3 · 설거지 · 가이드 · 데모 배경)
@@ -34,7 +35,13 @@ sonil-app/
 │   ├── pov-recycle-bag.jpg      분리수거 미션
 │   └── pov-bed-making.jpg       이불 정리 미션
 ├── README.md           이 문서
-└── qa/                 검수 스크립트와 v2 QA 스크린샷 (배포·미니앱 번들에서 제외)
+├── release/            Play 스토어 출시 패키지 (배포·미니앱 번들에서 제외)
+│   ├── store-listing.md          스토어 문구(글자 수 실측) · 기본 설정 · 콘텐츠 등급 · 데이터 보안 설문 · 권한
+│   ├── description-full.txt      자세한 설명 원문(2,613자)
+│   ├── launch-checklist.md       출시 체크리스트 · 일정·비용표
+│   ├── graphics/                 icon-512-play.png · feature-graphic-1024x500.png · screenshot-01~06 (1080×1920)
+│   └── android-twa/              twa-manifest.json · assetlinks.json.template · README-BUILD.md · icon-512.png
+└── qa/                 검수 스크립트와 v2 QA 스크린샷 · 스토어 그래픽 소스(store-src/) (배포·미니앱 번들에서 제외)
 ```
 
 ## 화면 흐름
@@ -82,7 +89,7 @@ sonil-app/
 
 ### 6. MY
 - 프로필 카드 · **`처음부터 다시 보기`**(온보딩 재생) · **`하는 방법 · 촬영 가이드`** · AI 촬영 코치 단독 링크(절대 https)
-- 촬영 준비 체크리스트 4종(진행률 · 항목별 저장) · 내 기기 호환 진단 · PWA 설치 안내 · 샘플 복원 / 전체 초기화 · 개인정보 보호 안내
+- 촬영 준비 체크리스트 4종(진행률 · 항목별 저장) · 내 기기 호환 진단 · PWA 설치 안내 · 샘플 복원 / 전체 초기화 · 개인정보 보호 안내 · **정책 및 법무 안내 3줄**(개인정보처리방침 · 서비스 이용약관 · 계정 및 데이터 삭제 → 절대 HTTPS URL)
 
 ## 저장 키 (localStorage)
 
@@ -116,6 +123,7 @@ $NODE qa/core.test.mjs                                                # 코치 �
 LD_LIBRARY_PATH=/workspace/.libs/root/usr/lib/x86_64-linux-gnu python3 qa/e2e_app.py   # E2E 102 검사
 LD_LIBRARY_PATH=/workspace/.libs/root/usr/lib/x86_64-linux-gnu python3 qa/live_check.py # 라이브 실접속
 python3 qa/render_icons.py                                            # 아이콘 재생성(SVG → PNG)
+LD_LIBRARY_PATH=/workspace/.libs/root/usr/lib/x86_64-linux-gnu python3 qa/make_store_graphics.py # Play 그래픽 8종 재생성
 ```
 
 `qa/e2e_app.py`는 헤드리스 Chromium으로 온보딩 3슬라이드 → 완료 → 홈 → 가이드 → 미션 상세 → 촬영(실사 데모 6장면 분석)
@@ -127,9 +135,12 @@ manifest·서비스 워커 → 콘솔 오류 0 · 외부 요청 0을 검사하�
 
 ## 배포
 
-`robinzx-spec/sonil` 저장소 `main` 브랜치의 `app/` 폴더에 정적 파일(`qa/` 제외)을 복사해 push하면
+`robinzx-spec/sonil` 저장소 `main` 브랜치의 `app/` 폴더에 정적 파일(`qa/` · `release/` 제외, `legal/` 포함)을 복사해 push하면
 GitHub Pages(`https://robinzx-spec.github.io/sonil/app/`)로 바로 서빙됩니다. 빌드 단계 없음.
 기존 루트 홈페이지(`/`)와 `/coach/`는 그대로 둡니다.
+
+- 법무 페이지: `https://robinzx-spec.github.io/sonil/app/legal/privacy.html` · `terms.html` · `data-deletion.html`
+- Play 스토어 출시 준비물은 `release/` — `release/launch-checklist.md`부터 보세요.
 
 ## 로드맵 (다음 단계 제안)
 
