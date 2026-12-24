@@ -1,5 +1,5 @@
 /* SONIL 손일 앱 — 오프라인 캐시 서비스 워커 (상대경로 · 버전 태깅) */
-const VERSION = 'sonil-app-v1.0.0';
+const VERSION = 'sonil-app-v2.0.0';
 const PRECACHE = [
   './',
   './index.html',
@@ -10,7 +10,17 @@ const PRECACHE = [
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './assets/favicon.svg',
+  './assets/hero-pov-towel.webp',
+  './assets/pov-kitchen-dishes.webp',
+  './assets/pov-headmount-setup.jpg',
+  './assets/pov-prep-veggies.jpg',
+  './assets/pov-desk-tidy.jpg',
+  './assets/pov-vacuum-floor.jpg',
+  './assets/pov-fridge-organize.jpg',
+  './assets/pov-recycle-bag.jpg',
+  './assets/pov-bed-making.jpg'
 ];
 
 self.addEventListener('install', (event) => {

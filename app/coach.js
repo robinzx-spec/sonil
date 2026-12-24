@@ -711,7 +711,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       const hint = (typeof isSecureContext !== 'undefined' && !isSecureContext)
         ? ' 주소가 https 또는 localhost일 때만 카메라를 열 수 있어요.' : '';
-      showError('이 환경에서는 카메라를 열 수 없어요.' + hint + ' 아래 "데모 시뮬레이션으로 체험"을 눌러 보세요.');
+      showError('이 환경에서는 카메라를 열 수 없어요.' + hint + ' 아래 "데모로 먼저 체험하기"를 눌러 보세요.');
       return false;
     }
     stopStream();
@@ -756,7 +756,7 @@
       } else {
         msg = '카메라를 열지 못했어요.';
       }
-      showError(msg + ' Pickle 앱 안이라면 카메라가 막혀 있을 수 있어요. 아래 "데모 시뮬레이션으로 체험"으로도 써 볼 수 있고, 실제 카메라는 휴대폰 브라우저에서 https 주소로 열어 주세요.');
+      showError(msg + ' Pickle 앱 안이라면 카메라가 막혀 있을 수 있어요. 아래 "데모로 먼저 체험하기"로도 써 볼 수 있고, 실제 카메라는 휴대폰 브라우저에서 https 주소로 열어 주세요.');
       return false;
     }
   }
@@ -806,6 +806,7 @@
     state.elapsedMs = 0;
 
     $('stage').hidden = false;
+    $('stage').dataset.mode = mode;
     $('cam').hidden = mode !== 'live';
     $('demoCanvas').hidden = mode !== 'demo';
     $('btnSwitchCam').hidden = mode !== 'live';
@@ -899,6 +900,7 @@
     state.session = 'idle';
     state.elapsedMs = 0;
     $('stage').hidden = true;
+    $('stage').dataset.mode = 'ready';
     syncDatasets();
     $('stage').dataset.session = 'ready';
     $('scoreNum').textContent = '--';
@@ -1315,7 +1317,7 @@
     const ch = cvs.clientHeight || window.innerHeight;
     const w = Math.max(2, Math.round(cw * dpr));
     const h = Math.max(2, Math.round(ch * dpr));
-    if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h; demoBackdrops.clear(); }
+    if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h; clearDemoCaches(); }
   }
 
   function updateGuideBox() {
@@ -1331,359 +1333,83 @@
     boxEl.style.height = ((box.y1 - box.y0) * 100).toFixed(2) + '%';
   }
 
-  /* ---------- demo simulation: minimal high-key studio still-life ---------- */
-  const demoBackdrops = new Map();
+  /* ---------- demo simulation: 실제 주방 사진(예시)으로 조명·흔들림·구도·블러를 실시간 재현 ----------
+     만화·추상 도형 0% — assets/pov-kitchen-dishes.webp (손일 홈페이지와 같은 톤의 실사 예시 이미지) 위에
+     조명(어두움/과다노출) · 손떨림(지터·회전·줌) · 손 이탈(합성 패치) · 초점 흐림(저해상도 업스케일)을
+     매 프레임 그려서 CoachCore가 실제로 분석하게 한다. */
+  const DEMO_PHOTO_SRC = 'assets/pov-kitchen-dishes.webp';
+  const demoCaches = new Map();
+  const demoPhoto = { img: new Image(), ready: false, failed: false };
+  demoPhoto.img.decoding = 'async';
+  demoPhoto.img.onload = function () { demoPhoto.ready = true; demoCaches.clear(); };
+  demoPhoto.img.onerror = function () { demoPhoto.failed = true; };
+  demoPhoto.img.src = DEMO_PHOTO_SRC;
+  function clearDemoCaches() { demoCaches.clear(); }
 
-  function bakeBackdrop(W, H, b) {
-    const c = document.createElement('canvas');
-    c.width = W; c.height = H;
+  // 사진을 (dx,dy,dw,dh) 사각형에 cover-fit 으로 채운다. zoom>1 이면 더 확대, (cx,cy)는 0..1 사진 초점.
+  function drawPhotoCover(ctx, W, H, zoom, cx, cy, contrast, dx, dy, dw, dh) {
+    const img = demoPhoto.img;
+    const rx = (dx == null) ? 0 : dx, ry = (dy == null) ? 0 : dy;
+    const rw = (dw == null) ? W : dw, rh = (dh == null) ? H : dh;
+    if (!demoPhoto.ready || !img.naturalWidth) {
+      // 사진이 아직 로드되지 않은 아주 짧은 순간: 따뜻한 중성 배경
+      const g = ctx.createLinearGradient(0, ry, 0, ry + rh);
+      g.addColorStop(0, '#DDD6CA');
+      g.addColorStop(0.45, '#CDC3B4');
+      g.addColorStop(1, '#ADA08E');
+      ctx.fillStyle = g;
+      ctx.fillRect(rx, ry, rw, rh);
+      return;
+    }
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const s = Math.max(rw / iw, rh / ih) * (zoom || 1);
+    const sw = rw / s, sh = rh / s;          // 보이는 사진 영역 (사진 픽셀)
+    const fx = CoachCore.clamp((cx == null ? 0.5 : cx), 0, 1);
+    const fy = CoachCore.clamp((cy == null ? 0.52 : cy), 0, 1);
+    const sx = CoachCore.clamp(fx * iw - sw / 2, 0, Math.max(0, iw - sw));
+    const sy = CoachCore.clamp(fy * ih - sh / 2, 0, Math.max(0, ih - sh));
+    const useFilter = contrast && contrast !== 1;
+    if (useFilter) { try { ctx.filter = 'contrast(' + contrast + ') saturate(1.04)'; } catch (e) {} }
+    ctx.drawImage(img, sx, sy, sw, sh, rx, ry, rw, rh);
+    if (useFilter) { try { ctx.filter = 'none'; } catch (e) {} }
+  }
+
+  // '손·작업 영역 이탈' 장면용: 양손+그릇 영역을 타원형 페더로 오려낸 패치
+  function getFramingPatch(W, H) {
+    const key = 'patch|' + W + 'x' + H;
+    let c = demoCaches.get(key);
+    if (c) return c;
+    const ph = Math.max(72, Math.round(H * 0.22));
+    const pw = Math.max(72, Math.round(ph * 1.55));   // 원본 크롭 비율(0.58×920 : 0.50×690) 유지
+    c = document.createElement('canvas');
+    c.width = pw; c.height = ph;
     const x = c.getContext('2d');
-    const col = (r, g, bl, a) => 'rgba(' + Math.round(Math.min(255, r * b)) + ',' +
-      Math.round(Math.min(255, g * b)) + ',' + Math.round(Math.min(255, bl * b)) + ',' +
-      (a == null ? 1 : a) + ')';
-    const horizon = H * 0.42;
-    const tiny = Math.min(W, H) < 100;
-
-    // warm greige studio wall
-    const wall = x.createLinearGradient(0, 0, W * 0.3, horizon);
-    wall.addColorStop(0, col(194, 189, 180));
-    wall.addColorStop(1, col(152, 147, 139));
-    x.fillStyle = wall;
-    x.fillRect(0, 0, W, horizon + 1);
-
-    // fluted plaster wall: soft vertical ribs across the backdrop
-    if (!tiny) {
-      const flN = 22;
-      const fw = W / flN;
-      for (let i = 0; i < flN; i++) {
-        const fx0 = i * fw;
-        const gBand = x.createLinearGradient(fx0, 0, fx0 + fw, 0);
-        gBand.addColorStop(0, col(26, 22, 17, 0));
-        gBand.addColorStop(0.40, col(255, 250, 240, 0.46));
-        gBand.addColorStop(0.52, col(26, 22, 17, 0.46));
-        gBand.addColorStop(1, col(26, 22, 17, 0));
-        x.fillStyle = gBand;
-        x.fillRect(fx0, 0, fw + 1, horizon);
-      }
+    if (demoPhoto.ready && demoPhoto.img.naturalWidth) {
+      const img = demoPhoto.img, iw = img.naturalWidth, ih = img.naturalHeight;
+      const sx = iw * 0.22, sy = ih * 0.26, sw = iw * 0.58, sh = ih * 0.50;
+      try { x.filter = 'contrast(1.12) saturate(1.04)'; } catch (e) {}
+      x.drawImage(img, sx, sy, sw, sh, 0, 0, pw, ph);
+      try { x.filter = 'none'; } catch (e) {}
+    } else {
+      x.fillStyle = '#D6CEC1'; x.fillRect(0, 0, pw, ph);
     }
-
-    // soft key light from upper-left
-    const glow = x.createRadialGradient(W * 0.30, H * 0.15, 0, W * 0.30, H * 0.15, Math.max(W, H) * 0.62);
-    glow.addColorStop(0, col(255, 250, 240, 0.40));
-    glow.addColorStop(0.55, col(255, 250, 240, 0.10));
-    glow.addColorStop(1, col(255, 250, 240, 0));
-    x.fillStyle = glow;
-    x.fillRect(0, 0, W, H);
-
-    // diagonal window light band (soft gobo)
+    // 타원형 페더 마스크 (가장자리로 갈수록 투명)
+    x.globalCompositeOperation = 'destination-in';
     x.save();
-    x.translate(W * 0.70, H * 0.16);
-    x.rotate(-0.44);
-    const band = x.createLinearGradient(-W * 0.44, 0, W * 0.44, 0);
-    band.addColorStop(0, col(255, 252, 246, 0));
-    band.addColorStop(0.5, col(255, 252, 246, 0.15));
-    band.addColorStop(1, col(255, 252, 246, 0));
-    x.fillStyle = band;
-    x.fillRect(-W * 0.44, -H * 0.5, W * 0.88, H * 0.74);
+    x.translate(pw / 2, ph / 2);
+    x.scale(1, ph / pw);
+    const r = pw / 2;
+    const grad = x.createRadialGradient(0, 0, r * 0.55, 0, 0, r);
+    grad.addColorStop(0, 'rgba(0,0,0,1)');
+    grad.addColorStop(0.62, 'rgba(0,0,0,1)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = grad;
+    x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fill();
     x.restore();
-
-    // studio window light panes falling on the wall (soft but defined edges)
-    if (!tiny) {
-      x.save();
-      x.translate(W * 0.66, H * 0.15);
-      x.rotate(-0.28);
-      const panes = [
-        [-W * 0.30, -H * 0.13, W * 0.26, H * 0.11],
-        [-W * 0.02, -H * 0.14, W * 0.26, H * 0.12],
-        [-W * 0.30, H * 0.00, W * 0.26, H * 0.12],
-        [-W * 0.02, -H * 0.00, W * 0.26, H * 0.13]
-      ];
-      for (const pn of panes) {
-        x.fillStyle = col(255, 252, 246, 0.15);
-        x.beginPath(); x.roundRect(pn[0], pn[1], pn[2], pn[3], Math.min(pn[2], pn[3]) * 0.06); x.fill();
-        x.strokeStyle = col(255, 252, 246, 0.22);
-        x.lineWidth = Math.max(1.5, W * 0.004);
-        x.stroke();
-      }
-      x.restore();
-    }
-
-    // out-of-focus bokeh discs
-    const bokeh = [
-      [0.15, 0.13, 0.070, 0.18], [0.27, 0.085, 0.042, 0.24], [0.80, 0.12, 0.080, 0.18],
-      [0.88, 0.23, 0.046, 0.15], [0.67, 0.065, 0.030, 0.20], [0.07, 0.27, 0.038, 0.13],
-      [0.93, 0.35, 0.034, 0.11]
-    ];
-    for (const bk of bokeh) {
-      const r = bk[2] * W * 1.7;
-      const g = x.createRadialGradient(bk[0] * W, bk[1] * H, r * 0.15, bk[0] * W, bk[1] * H, r);
-      g.addColorStop(0, col(255, 250, 238, bk[3]));
-      g.addColorStop(0.72, col(255, 250, 238, bk[3] * 0.7));
-      g.addColorStop(1, col(255, 250, 238, 0));
-      x.fillStyle = g;
-      x.beginPath(); x.arc(bk[0] * W, bk[1] * H, r, 0, Math.PI * 2); x.fill();
-    }
-
-    // matte stone table
-    const table = x.createLinearGradient(0, horizon, 0, H);
-    table.addColorStop(0, col(174, 168, 158));
-    table.addColorStop(0.4, col(148, 142, 132));
-    table.addColorStop(1, col(104, 99, 92));
-    x.fillStyle = table;
-    x.fillRect(0, horizon, W, H - horizon);
-
-    // horizon seam: thin light edge + soft shadow
-    const seamH = Math.max(10, H * 0.016);
-    const seam = x.createLinearGradient(0, horizon - 2, 0, horizon + seamH);
-    seam.addColorStop(0, col(255, 250, 240, 0));
-    seam.addColorStop(0.22, col(255, 250, 240, 0.34));
-    seam.addColorStop(0.38, col(38, 34, 28, 0.18));
-    seam.addColorStop(1, col(38, 34, 28, 0));
-    x.fillStyle = seam;
-    x.fillRect(0, horizon - 2, W, seamH + 2);
-
-    // fine linen weave on the table (subtle texture)
-    if (!tiny) {
-      x.save();
-      x.strokeStyle = col(246, 241, 231, 0.55);
-      x.lineWidth = Math.max(1, W * 0.0026);
-      for (let yy = horizon + H * 0.03; yy < H; yy += H * 0.022) {
-        x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke();
-      }
-      x.strokeStyle = col(28, 24, 18, 0.34);
-      for (let xx = W * 0.014; xx < W; xx += W * 0.040) {
-        x.beginPath(); x.moveTo(xx, horizon + 4); x.lineTo(xx, H); x.stroke();
-      }
-      x.restore();
-    }
-
-    // fine surface sheen lines on the table
-    if (!tiny) {
-      x.save();
-      x.globalAlpha = 0.14;
-      x.strokeStyle = col(245, 240, 232);
-      x.lineWidth = Math.max(1, W * 0.002);
-      for (let i = 0; i < 22; i++) {
-        const yy = horizon + (H - horizon) * (0.055 + i * 0.042);
-        x.beginPath();
-        x.moveTo(0, yy);
-        x.bezierCurveTo(W * 0.3, yy + H * 0.003, W * 0.7, yy - H * 0.003, W, yy + H * 0.002);
-        x.stroke();
-      }
-      x.restore();
-    }
-
-    // static film grain (deterministic tile — does not change across frames)
-    if (!tiny) {
-      const gs = 96;
-      const tile = document.createElement('canvas');
-      tile.width = gs; tile.height = gs;
-      const tg = tile.getContext('2d');
-      const img = tg.createImageData(gs, gs);
-      let seed = 20261224;
-      for (let i = 0; i < gs * gs; i++) {
-        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-        const v = (seed >> 8) & 255;
-        img.data[i * 4] = v; img.data[i * 4 + 1] = v; img.data[i * 4 + 2] = v;
-        img.data[i * 4 + 3] = 30;
-      }
-      tg.putImageData(img, 0, 0);
-      x.save();
-      x.globalAlpha = 0.5;
-      x.fillStyle = x.createPattern(tile, 'repeat');
-      x.fillRect(0, 0, W, H);
-      x.restore();
-    }
-
-    // gentle vignette
-    const vg = x.createRadialGradient(W / 2, H * 0.46, Math.min(W, H) * 0.34, W / 2, H * 0.5, Math.max(W, H) * 0.80);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(0,0,0,0.28)');
-    x.fillStyle = vg;
-    x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'source-over';
+    if (demoCaches.size >= 12) demoCaches.clear();
+    demoCaches.set(key, c);
     return c;
-  }
-
-  function getBackdrop(W, H, b) {
-    const key = W + 'x' + H + '|' + b;
-    let c = demoBackdrops.get(key);
-    if (!c) {
-      c = bakeBackdrop(W, H, b);
-      if (demoBackdrops.size >= 8) demoBackdrops.clear();
-      demoBackdrops.set(key, c);
-    }
-    return c;
-  }
-
-  function drawStillLife(ctx, W, H, t, sc, box, b) {
-    const id = sc.id;
-    const col = (r, g, bl, a) => 'rgba(' + Math.round(Math.min(255, r * b)) + ',' +
-      Math.round(Math.min(255, g * b)) + ',' + Math.round(Math.min(255, bl * b)) + ',' +
-      (a == null ? 1 : a) + ')';
-    const tiny = Math.min(W, H) < 100;
-    const fold = Math.sin(t * 1.4);
-
-    let hxN = (box.x0 + box.x1) / 2;
-    let hyN = box.y0 + (box.y1 - box.y0) * 0.44;
-    let scale = 1;
-    if (id === 'framing') {
-      hxN = 0.19 + Math.sin(t * 3.4) * 0.07;
-      hyN = 0.125 + Math.cos(t * 2.9) * 0.04;
-      scale = 0.80;
-    } else if (id === 'shake') {
-      const fr = Math.floor(t * 60);
-      hxN += Math.sin(t * 6.2) * 0.06 + (hash1(fr + 71) - 0.5) * 0.16;
-      hyN += Math.cos(t * 5.4) * 0.05 + (hash1(fr + 79) - 0.5) * 0.10;
-      scale = 1 + (hash1(fr + 83) - 0.5) * 0.18;
-    } else if (id === 'good' || id === 'dark' || id === 'over' || id === 'blur') {
-      hxN += Math.sin(t * 1.2) * 0.010;
-      hyN += Math.cos(t * 1.05) * 0.006;
-    }
-
-    const bw = (box.x1 - box.x0) * W;
-    const bh = (box.y1 - box.y0) * H;
-    const cx = hxN * W, cy = hyN * H;
-    const u = Math.min(bw, bh * 1.15) * scale;
-
-    // soft contact shadow under the tray
-    const shR = u * 0.58;
-    ctx.save();
-    ctx.translate(cx + u * 0.02, cy + u * 0.21);
-    ctx.scale(1, 0.5);
-    const sh = ctx.createRadialGradient(0, 0, shR * 0.18, 0, 0, shR);
-    sh.addColorStop(0, 'rgba(22,18,14,0.36)');
-    sh.addColorStop(0.55, 'rgba(22,18,14,0.16)');
-    sh.addColorStop(1, 'rgba(22,18,14,0)');
-    ctx.fillStyle = sh;
-    ctx.beginPath(); ctx.arc(0, 0, shR, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    // ribbed round placemat (ellipse)
-    const rx = u * 0.50, ry = u * 0.215;
-    ctx.save();
-    ctx.translate(cx, cy + u * 0.09);
-    const trayGrad = ctx.createLinearGradient(-rx, -ry, rx, ry);
-    trayGrad.addColorStop(0, col(204, 195, 178));
-    trayGrad.addColorStop(1, col(134, 126, 112));
-    ctx.fillStyle = trayGrad;
-    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = col(242, 236, 224, 0.9);
-    ctx.lineWidth = Math.max(1, u * 0.009);
-    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.save();
-    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
-    if (!tiny) {
-      const nRibs = 46;
-      for (let i = 1; i < nRibs; i++) {
-        const fx = -rx + (rx * 2) * (i / nRibs);
-        ctx.strokeStyle = i % 2 === 0 ? col(40, 36, 30, 0.92) : col(250, 245, 235, 0.90);
-        ctx.lineWidth = Math.max(1, u * 0.0055);
-        ctx.beginPath();
-        ctx.moveTo(fx, -ry);
-        ctx.lineTo(fx, ry);
-        ctx.stroke();
-      }
-      for (let j = 1; j <= 5; j++) {
-        const fy = -ry + (ry * 2) * (j / 6);
-        ctx.strokeStyle = col(36, 32, 27, 0.72);
-        ctx.lineWidth = Math.max(1, u * 0.005);
-        ctx.beginPath();
-        ctx.moveTo(-rx, fy);
-        ctx.lineTo(rx, fy);
-        ctx.stroke();
-      }
-    }
-    ctx.restore();
-    ctx.restore();
-
-    // ceramic bowl
-    const r = u * 0.315;
-    const bx = cx, by = cy - u * 0.03;
-    const body = ctx.createRadialGradient(bx - r * 0.36, by - r * 0.42, r * 0.06, bx, by, r * 1.06);
-    body.addColorStop(0, col(250, 247, 241));
-    body.addColorStop(0.5, col(226, 221, 212));
-    body.addColorStop(1, col(166, 160, 150));
-    ctx.fillStyle = body;
-    ctx.beginPath(); ctx.ellipse(bx, by, r, r * 0.94, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = col(253, 251, 247, 0.95);
-    ctx.lineWidth = Math.max(1.2, u * 0.010);
-    ctx.beginPath(); ctx.ellipse(bx, by, r, r * 0.94, 0, 0, Math.PI * 2); ctx.stroke();
-
-    // bowl inner well
-    const well = ctx.createRadialGradient(bx + r * 0.18, by + r * 0.12, r * 0.05, bx, by + r * 0.02, r * 0.68);
-    well.addColorStop(0, col(140, 133, 122));
-    well.addColorStop(0.7, col(84, 78, 70));
-    well.addColorStop(1, col(48, 44, 39));
-    ctx.fillStyle = well;
-    ctx.beginPath(); ctx.ellipse(bx, by + r * 0.02, r * 0.68, r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
-    // soft inner-wall reflection (soft ceramic sheen)
-    ctx.strokeStyle = col(240, 236, 226, 0.30);
-    ctx.lineWidth = Math.max(1, u * 0.014);
-    ctx.beginPath(); ctx.ellipse(bx - r * 0.10, by + r * 0.02, r * 0.52, r * 0.46, 0, Math.PI * 1.02, Math.PI * 1.46); ctx.stroke();
-    ctx.strokeStyle = col(238, 232, 221, 0.85);
-    ctx.lineWidth = Math.max(1, u * 0.008);
-    ctx.beginPath(); ctx.ellipse(bx, by + r * 0.02, r * 0.68, r * 0.62, 0, Math.PI * 0.98, Math.PI * 1.62); ctx.stroke();
-
-    // fluted ceramic detail: fine radial grooves between well and rim
-    if (!tiny) {
-      const flutes = 26;
-      for (let i = 0; i < flutes; i++) {
-        const a = (i / flutes) * Math.PI * 2;
-        const c0 = Math.cos(a), s0 = Math.sin(a);
-        ctx.strokeStyle = i % 2 === 0 ? col(255, 252, 246, 0.72) : col(56, 51, 45, 0.68);
-        ctx.lineWidth = Math.max(1, u * 0.0048);
-        ctx.beginPath();
-        ctx.moveTo(bx + c0 * r * 0.72, by + s0 * r * 0.66);
-        ctx.lineTo(bx + c0 * r * 0.955, by + s0 * r * 0.90);
-        ctx.stroke();
-      }
-    }
-
-    // focus ring segments + fine gauge ticks around the bowl (camera AF feel)
-    if (!tiny) {
-      ctx.strokeStyle = col(255, 255, 255, 0.82);
-      ctx.lineWidth = Math.max(1, u * 0.006);
-      const fr = r * 1.09;
-      for (let q = 0; q < 4; q++) {
-        const a0 = q * Math.PI / 2 + 0.22 + fold * 0.004;
-        ctx.beginPath();
-        ctx.ellipse(bx, by, fr, fr * 0.94, 0, a0, a0 + 0.44);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = col(255, 255, 255, 0.68);
-      ctx.lineWidth = Math.max(1, u * 0.0045);
-      for (let i = 0; i < 36; i++) {
-        const a = (i / 36) * Math.PI * 2;
-        const c0 = Math.cos(a), s0 = Math.sin(a);
-        ctx.beginPath();
-        ctx.moveTo(bx + c0 * r * 1.01, by + s0 * r * 0.94 * 1.01);
-        ctx.lineTo(bx + c0 * r * 1.055, by + s0 * r * 0.94 * 1.055);
-        ctx.stroke();
-      }
-    }
-
-    // slim matte spoon resting to the right
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(-0.44);
-    ctx.strokeStyle = col(52, 49, 44);
-    ctx.lineWidth = Math.max(1.5, u * 0.016);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(u * 0.25, u * 0.135);
-    ctx.lineTo(u * 0.475, u * 0.135);
-    ctx.stroke();
-    ctx.fillStyle = col(62, 59, 53);
-    ctx.beginPath(); ctx.ellipse(u * 0.505, u * 0.135, u * 0.052, u * 0.034, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = col(214, 208, 196, 0.62);
-    ctx.lineWidth = Math.max(1, u * 0.0055);
-    ctx.beginPath();
-    ctx.moveTo(u * 0.26, u * 0.130);
-    ctx.lineTo(u * 0.455, u * 0.130);
-    ctx.moveTo(u * 0.478, u * 0.123);
-    ctx.lineTo(u * 0.528, u * 0.126);
-    ctx.stroke();
-    ctx.restore();
   }
 
   const triWave = (t, period) => { const u = t / period; return 4 * Math.abs(u - Math.floor(u + 0.5)) - 1; };
@@ -1694,52 +1420,61 @@
     return ((x >>> 0) % 1000000) / 1000000;
   };
 
-  function drawShakePass(ctx, base, W, H, t, sc, box, b, jx, jy, rot, zoom) {
-    ctx.save();
-    ctx.translate(W / 2 + jx, H / 2 + jy);
-    ctx.rotate(rot);
-    ctx.scale(zoom, zoom);
-    ctx.translate(-W / 2, -H / 2);
-    ctx.drawImage(base, -W * 0.60, -H * 0.48, W * 2.20, H * 1.96);
-    drawStillLife(ctx, W, H, t, sc, box, b);
-    ctx.restore();
-  }
-
   function drawDemoScene(ctx, W, H, t, sc, box, portrait) {
     const id = sc.id;
-    let b = 1, white = 0, jx = 0, jy = 0;
 
-    if (id === 'dark') b = 0.20;
-    else if (id === 'over') { b = 1.30; white = 0.60; }
-    let shRot = 0, shZoom = 1, shFlick = 0;
+    if (id === 'framing') {
+      // 배경: 아래쪽 타일 벽 쪽을 확대한 정적 화면 (움직임 없음 · 손이 없는 영역)
+      drawPhotoCover(ctx, W, H, 1.9, 0.13, 0.86, 1.22);
+      // 앞: 양손+그릇 패치가 위쪽(프레임 박스 밖)으로 작게 흔들림
+      const patch = getFramingPatch(W, H);
+      const pcx = (0.30 + 0.022 * Math.sin(t * 5.0)) * W;
+      const pcy = (0.085 + 0.010 * Math.cos(t * 4.3)) * H;
+      ctx.drawImage(patch, pcx - patch.width / 2, pcy - patch.height / 2);
+      // 카메라 자동노출이 살짝 흔들리는 느낌
+      const fl = Math.sin(t * 9.1) * 0.03;
+      if (fl >= 0) { ctx.fillStyle = 'rgba(255,250,244,' + fl.toFixed(3) + ')'; }
+      else { ctx.fillStyle = 'rgba(12,10,8,' + (-fl).toFixed(3) + ')'; }
+      ctx.fillRect(0, 0, W, H);
+      return;
+    }
+
     if (id === 'shake') {
-      // 손떨림 느낌의 빠른 진동 + 매 프레임 미세한 랜덤 요동 (분석 샘플링 간격과 무관하게 항상 크게 흔들림)
+      // 손떨림 느낌의 빠른 진동 + 매 프레임 미세한 랜덤 요동
       const fr = Math.floor(t * 60);
       const r1 = hash1(fr + 1), r2 = hash1(fr + 7), r3 = hash1(fr + 13), r4 = hash1(fr + 21), r5 = hash1(fr + 33);
-      jx = (triWave(t, 0.36) * 0.45 + (r1 * 2 - 1) * 0.55) * W * 0.40;
-      jy = (triWave(t, 0.41) * 0.45 + (r2 * 2 - 1) * 0.55) * H * 0.26;
-      shRot = (triWave(t, 0.44) * 0.45 + (r3 * 2 - 1) * 0.55) * 0.12;
-      shZoom = 1 + (triWave(t, 0.52) * 0.45 + (r4 * 2 - 1) * 0.55) * 0.11;
-      shFlick = r5 * 2 - 1;
-    }
-
-    const base = getBackdrop(W, H, b);
-
-    if (id === 'shake') {
-      drawShakePass(ctx, base, W, H, t, sc, box, b, jx, jy, shRot, shZoom);
-      // 흔들릴 때 카메라 자동노출이 흔들리는 느낌의 미세한 밝기 요동
-      if (shFlick >= 0) ctx.fillStyle = 'rgba(255,250,244,' + (0.12 * shFlick).toFixed(3) + ')';
-      else ctx.fillStyle = 'rgba(12,10,8,' + (0.13 * -shFlick).toFixed(3) + ')';
-      ctx.fillRect(0, 0, W, H);
-    } else {
+      const jx = (triWave(t, 0.36) * 0.45 + (r1 * 2 - 1) * 0.55) * W * 0.34;
+      const jy = (triWave(t, 0.41) * 0.45 + (r2 * 2 - 1) * 0.55) * H * 0.22;
+      const rot = (triWave(t, 0.44) * 0.45 + (r3 * 2 - 1) * 0.55) * 0.10;
+      const zoom = 1 + (triWave(t, 0.52) * 0.45 + (r4 * 2 - 1) * 0.55) * 0.09;
       ctx.save();
-      ctx.drawImage(base, 0, 0, W, H);
-      drawStillLife(ctx, W, H, t, sc, box, b);
+      ctx.translate(W / 2 + jx, H / 2 + jy);
+      ctx.rotate(rot);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-W / 2, -H / 2);
+      drawPhotoCover(ctx, W, H, 1.1, 0.5, 0.52, 1.08, -W * 0.45, -H * 0.35, W * 1.9, H * 1.7);
       ctx.restore();
+      const shFlick = r5 * 2 - 1;
+      if (shFlick >= 0) { ctx.fillStyle = 'rgba(255,250,244,' + (0.10 * shFlick).toFixed(3) + ')'; }
+      else { ctx.fillStyle = 'rgba(12,10,8,' + (0.11 * -shFlick).toFixed(3) + ')'; }
+      ctx.fillRect(0, 0, W, H);
+      return;
     }
 
-    if (white > 0) {
-      ctx.fillStyle = 'rgba(255,255,255,' + white + ')';
+    // good / dark / over / blur — 같은 실사 장면, 조명만 다르게. 아주 느린 손호흡(pan)만 있음.
+    const cx = 0.5 + 0.012 * Math.sin(t * 0.9);
+    const cy = 0.52 + 0.008 * Math.cos(t * 0.8);
+    drawPhotoCover(ctx, W, H, 1.04, cx, cy, 1.08);
+
+    if (id === 'dark') {
+      ctx.fillStyle = 'rgba(8,9,12,0.72)';
+      ctx.fillRect(0, 0, W, H);
+      const g = ctx.createRadialGradient(W * 0.2, H * 0.2, 0, W * 0.2, H * 0.2, Math.max(W, H) * 0.6);
+      g.addColorStop(0, 'rgba(120,130,150,0.10)');
+      g.addColorStop(1, 'rgba(120,130,150,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    } else if (id === 'over') {
+      ctx.fillStyle = 'rgba(255,252,246,0.62)';
       ctx.fillRect(0, 0, W, H);
     }
   }
@@ -1773,8 +1508,8 @@
         const portrait = (cvs.clientHeight || window.innerHeight) >= (cvs.clientWidth || window.innerWidth);
         const box = CoachCore.boxFor(portrait);
         if (sc.id === 'blur') {
-          const tw = Math.max(14, Math.round(W / 15));
-          const th = Math.max(14, Math.round(H / 15));
+          const tw = Math.max(10, Math.round(W / 26));
+          const th = Math.max(10, Math.round(H / 26));
           if (lowCvs.width !== tw || lowCvs.height !== th) { lowCvs.width = tw; lowCvs.height = th; }
           drawDemoScene(lowCtx, tw, th, t, sc, box, portrait);
           ctx.imageSmoothingEnabled = true;

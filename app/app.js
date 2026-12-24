@@ -1,6 +1,7 @@
 /* =====================================================================
-   SONIL — 손일 모바일 앱 (PWA) · 메인 로직
-   5탭(미션·촬영·제출·수익·내 정보) · localStorage 영속성 · 로컬 데모
+   SONIL — 손일 모바일 앱 (PWA) · 메인 로직 v2
+   온보딩(처음 하는 사람 3슬라이드) · 촬영 가이드(하는 방법) ·
+   5탭(홈 · 촬영 · 제출 · 수익 · MY) · localStorage 영속성 · 로컬 데모
    ===================================================================== */
 (function () {
   'use strict';
@@ -15,6 +16,7 @@
     mission: 'sonil:mission',
     device: 'sonil:device',
     account: 'sonil:account',
+    onboarded: 'sonil:onboarded',
     chk: (id) => 'sonil:chk:' + id
   };
 
@@ -25,6 +27,7 @@
   const MIN_WITHDRAW = 25000;  // 최소 출금
   const MONTH_MIN_GOAL = 50 * 60;
   const MONTH_WON_GOAL = 500000;
+  const ONBOARD_SLIDES = 3;
 
   const STATUS = {
     pending: { label: '검수 대기', cls: 'warn' },
@@ -32,52 +35,60 @@
     needs_fix: { label: '보완 필요', cls: 'bad' }
   };
 
-  /* ---------------------------------------------------------------- 미션 8종 */
+  /* ---------------------------------------------------------------- 미션 8종 (실사 썸네일) */
   const MISSIONS = [
     {
       id: 'dishes', name: '설거지', cat: '주방·요리', hot: false, min: 15, rate: RATE, payout: 2500, diff: '보통',
+      img: 'assets/pov-kitchen-dishes.webp',
       sub: '식기와 조리도구를 싱크대에서 정리하기',
       checks: ['양손과 식기가 항상 프레임 안에 보여야 해요', '물을 틀고 그릇을 옮기는 동작을 끊김 없이 천천히', '수세미·행주를 쓰는 과정이 화면에 남아야 해요'],
       rejects: ['손이 화면 밖으로 나가 작업이 보이지 않음', '사람 목소리·TV 소리가 섞임', '목표 시간의 90%를 채우지 못함']
     },
     {
       id: 'laundry', name: '빨래 개기', cat: '정리·세탁', hot: false, min: 15, rate: RATE, payout: 2500, diff: '쉬움',
+      img: 'assets/hero-pov-towel.webp',
       sub: '세탁기에서 꺼낸 빨래를 개서 정리하기',
       checks: ['옷을 펴고 접는 양손 동작이 가운데에 보여야 해요', '고개를 너무 들지 말고 내려다보는 각도 유지', '한 벌을 접는 동안 카메라를 멈추지 않기'],
       rejects: ['빨래가 프레임 아래로 자주 사라짐', '같은 동작을 반복해 연출처럼 보임', '흔들림이 3초 이상 이어짐']
     },
     {
       id: 'prep', name: '식재료 손질', cat: '주방·요리', hot: true, min: 20, rate: RATE_HOT, payout: 4000, diff: '보통',
+      img: 'assets/pov-prep-veggies.jpg',
       sub: '채소를 씻고 썰어서 볼에 담기',
       checks: ['도마와 칼, 손이 모두 프레임 안에 있어야 해요', '씻기 → 썰기 → 담기 순서가 자연스럽게 이어져야', '조명이 손 쪽에서 비추도록 위치 잡기'],
       rejects: ['칼질하는 손이 화면 밖으로 나감', '재료가 너무 어두워 구분되지 않음', '목표 시간을 크게 밑돌아 중단됨']
     },
     {
       id: 'vacuum', name: '청소기 밀기', cat: '집안일', hot: false, min: 15, rate: RATE, payout: 2500, diff: '보통',
+      img: 'assets/pov-vacuum-floor.jpg',
       sub: '거실 바닥을 한 줄씩 천천히 청소하기',
       checks: ['청소기 헤드와 바닥이 화면 아래쪽에 계속 보여야 해요', '좌우로 천천히, 일정한 속도로 움직이기', '장애물을 피하는 동작도 그대로 담기'],
       rejects: ['빠르게 흔들려 흔들림 경고가 반복됨', '바닥이 어두워 청소 상태를 알 수 없음', '한 구역만 반복해 작업이 보이지 않음']
     },
     {
       id: 'fridge', name: '냉장고 정리', cat: '주방·요리', hot: true, min: 20, rate: RATE_HOT, payout: 4000, diff: '어려움',
+      img: 'assets/pov-fridge-organize.jpg',
       sub: '유통기한 지난 재료를 골라내고 칸 정리하기',
       checks: ['냉장고 문을 열고 안쪽을 비추는 동안 흔들림 최소화', '재료를 꺼내고 옮기는 동작이 전부 보여야 해요', '역광을 피해 냉장고 안쪽에 빛이 들게 하기'],
       rejects: ['라벨·영수증 등 개인정보가 화면에 찍힘', '문을 오래 열어둔 채 정지해 시간만 채움', '안쪽이 어두워 내용물이 보이지 않음']
     },
     {
       id: 'desk', name: '책상 정돈', cat: '집안일', hot: false, min: 10, rate: RATE, payout: 1700, diff: '쉬움',
+      img: 'assets/pov-desk-tidy.jpg',
       sub: '책상 위 물건을 제자리에 돌려놓기',
       checks: ['책상 위 물건과 양손이 프레임 안에 보여야 해요', '물건을 집어 정리하는 동작을 천천히', '화면에 이름표·우편물이 보이지 않게 정리'],
       rejects: ['개인정보가 적힌 종이나 화면이 찍힘', '목표 시간이 10분이라 짧은데 중간에 멈춤', '손이 자주 화면 밖으로 나감']
     },
     {
       id: 'recycle', name: '분리수거', cat: '집안일', hot: false, min: 10, rate: RATE, payout: 1700, diff: '쉬움',
+      img: 'assets/pov-recycle-bag.jpg',
       sub: '페트·종이·비닐을 나눠 봉투에 담기',
       checks: ['분류하는 손과 봉투가 화면에 함께 보여야 해요', '품목을 구분해 담는 과정이 끊기지 않게', '바닥이 너무 어둡지 않게 조명 확인'],
       rejects: ['화면이 흔들려 품목을 구분할 수 없음', '주소가 적힌 택배 상자가 그대로 찍힘', '작업 없이 봉투만 비추고 종료']
     },
     {
       id: 'bed', name: '이불 정리', cat: '정리·세탁', hot: false, min: 10, rate: RATE, payout: 1700, diff: '쉬움',
+      img: 'assets/pov-bed-making.jpg',
       sub: '요와 이불을 펴서 침대 위를 정리하기',
       checks: ['이불을 펴고 모서리를 잡는 양손이 보여야 해요', '침대 전체가 프레임에 들어오게 고개를 숙이기', '흔들리지 않게 이불을 천천히 펼치기'],
       rejects: ['이불을 흔들며 빠르게 움직여 흔들림 경고', '침실이 어두워 이불 상태를 알 수 없음', '사람 얼굴이 프레임에 들어옴']
@@ -100,7 +111,7 @@
   ];
 
   const state = {
-    tab: 'missions',
+    tab: 'home',
     missionFilter: 'all',
     subFilter: 'all',
     submissions: [],
@@ -112,7 +123,10 @@
     checks: {},
     sheet: null,
     deferredPrompt: null,
-    toastTimer: 0
+    toastTimer: 0,
+    onboarded: false,
+    onboarding: { open: false, index: 0, replay: false },
+    guideOpen: false
   };
 
   /* ---------------------------------------------------------------- 저장 */
@@ -206,6 +220,7 @@
     state.submissions = lsGet(KEY.subs, []);
     state.tx = lsGet(KEY.tx, []);
     state.milestoneClaimed = lsRaw(KEY.milestone) === '1';
+    state.onboarded = lsRaw(KEY.onboarded) === '1';
 
     const savedMission = lsRaw(KEY.mission);
     state.missionId = savedMission === null ? 'dishes' : savedMission;
@@ -256,6 +271,17 @@
     return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '. ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
   function rateText(rate) { return rate.toLocaleString('ko-KR') + '원'; }
+  function missionImg(s) {
+    const m = MISSIONS.find((x) => x.id === (s && s.missionId));
+    return m ? m.img : 'assets/pov-kitchen-dishes.webp';
+  }
+  function missionImgByName(name) {
+    const m = MISSIONS.find((x) => x.name === name);
+    return m ? m.img : 'assets/pov-kitchen-dishes.webp';
+  }
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
 
   /* ---------------------------------------------------------------- 계산 */
   function activeMission() { return MISSIONS.find((m) => m.id === state.missionId) || null; }
@@ -281,8 +307,10 @@
     }
     const nameEl = $('captureMissionName');
     const subEl = $('captureMissionSub');
+    const imgEl = $('captureMissionImg');
     if (nameEl) nameEl.textContent = m ? m.name : '자유 촬영';
     if (subEl) subEl.textContent = '목표 ' + fmtClock(min * 60) + ' · 예상 정산 ' + fmtWon(payout);
+    if (imgEl) imgEl.src = m ? m.img : 'assets/pov-kitchen-dishes.webp';
   }
 
   function selectMission(id, opts) {
@@ -295,7 +323,15 @@
     if (!(opts && opts.silent)) toast(m.name + ' · 목표 ' + m.min + '분으로 맞췄어요');
   }
 
-  /* ---------------------------------------------------------------- 렌더: 미션 */
+  /* ---------------------------------------------------------------- 렌더: 홈 */
+  function updateHomeDate() {
+    const el = $('homeDate');
+    if (!el) return;
+    const d = new Date();
+    const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+    el.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + days[d.getDay()] + ' · 오늘의 손일';
+  }
+
   function updateDevicePill() {
     const dev = DEVICES.find((d) => d.id === state.deviceId) || DEVICES[0];
     const pill = $('devicePill');
@@ -325,17 +361,19 @@
       ? '승인 ' + st.approved.length + '건 · 검수 대기 ' + st.pending.length + '건'
       : '승인된 촬영 시간만 쌓여요.';
 
-    // 마일스톤 (Numo 오마주)
+    // 마일스톤 (승인 60분 → 헤드마운트 10,000원 환급)
     const card = $('milestoneCard');
     const msPct = Math.min(100, st.approvedMin / MILESTONE_MIN * 100);
     $('milestoneBar').style.width = msPct.toFixed(2) + '%';
     card.classList.toggle('claimed', state.milestoneClaimed);
     if (state.milestoneClaimed) {
       $('milestoneBadge').textContent = '환급 완료';
+      $('milestoneBadge').className = 'badge good';
       $('milestoneSub').textContent = '10,000원 환급 완료 · 승인 60분 달성';
     } else {
       const remain = Math.max(0, MILESTONE_MIN - st.approvedMin);
       $('milestoneBadge').textContent = '진행 중';
+      $('milestoneBadge').className = 'badge idle';
       $('milestoneSub').textContent = st.approvedMin + '분 / 60분 · ' + remain + '분 남았어요';
     }
 
@@ -352,18 +390,17 @@
       el.innerHTML = list.map((m) => {
         const active = state.missionId === m.id;
         return '<article class="mission-card"' + (active ? ' data-active="true"' : '') + '>' +
-          '<button type="button" class="mc-body" data-open-mission="' + m.id + '" aria-label="' + m.name + ' 미션 상세 보기">' +
-            '<span class="mc-top"><span class="mc-cat">' + m.cat + '</span>' +
-              (m.hot ? '<span class="mc-hot">고단가</span>' : '') +
-              '<span class="mc-time">' + m.min + '분</span></span>' +
-            '<b class="mc-title">' + m.name + '</b>' +
-            '<span class="mc-sub">' + m.sub + '</span>' +
-            '<span class="mc-meta"><span class="mc-pay">' + fmtWon(m.payout) + '</span>' +
-              '<span class="mc-diff">난이도 ' + m.diff + '</span></span>' +
+          '<button type="button" class="mc-open" data-open-mission="' + m.id + '" aria-label="' + esc(m.name) + ' 미션 상세 보기">' +
+            '<span class="mc-photo"><img src="' + m.img + '" alt="' + esc(m.name) + ' 예시 사진 (AI 생성)" width="1000" height="750" loading="lazy"></span>' +
+            '<span class="mc-body">' +
+              '<span class="mc-top">' + esc(m.cat) + (m.hot ? '<span class="mc-hot">고단가</span>' : '') + '</span>' +
+              '<b class="mc-title">' + esc(m.name) + '</b>' +
+              '<span class="mc-sub">' + esc(m.sub) + '</span>' +
+              '<span class="mc-meta"><span class="mc-pay">' + fmtWon(m.payout) + '</span><span class="mc-dot">·</span><span class="mc-time">' + m.min + '분</span><span class="mc-dot">·</span><span class="mc-diff">난이도 ' + m.diff + '</span></span>' +
+            '</span>' +
           '</button>' +
-          '<button type="button" class="mc-start" data-start-mission="' + m.id + '" aria-label="' + m.name + ' 미션 시작">' +
+          '<button type="button" class="mc-start" data-start-mission="' + m.id + '" aria-label="' + esc(m.name) + ' 미션 시작">' +
             '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6Z"/></svg>' +
-            '<span>미션 시작</span>' +
           '</button>' +
         '</article>';
       }).join('');
@@ -394,7 +431,7 @@
     $('subCountApproved').textContent = counts.approved;
     $('subCountFix').textContent = counts.needs_fix;
 
-    document.querySelectorAll('#subSummary .stat, #subFilters .chip-btn').forEach((b) => {
+    document.querySelectorAll('#subSummary .stat').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.filter === state.subFilter));
     });
 
@@ -408,38 +445,36 @@
     if (!list.length) {
       el.innerHTML = state.submissions.length
         ? '<div class="empty-card"><b>이 상태의 제출 건이 없어요</b>다른 상태를 골라 보세요.</div>'
-        : '<div class="empty-card"><b>아직 제출한 영상이 없어요</b>촬영 탭에서 첫 영상을 찍고 제출함에 저장해 보세요.</div>';
+        : '<div class="empty-card"><b>아직 제출한 영상이 없어요</b>홈에서 미션을 골라 첫 영상을 찍고 제출함에 저장해 보세요.</div>';
       return;
     }
     el.innerHTML = list.map((s) => {
       const noPay = s.status === 'needs_fix';
-      return '<button type="button" class="sub-card" data-open-sub="' + s.id + '" aria-label="' + s.missionName + ' 제출 상세 보기">' +
-        '<span class="sc-top">' +
-          '<span class="sc-name">' + s.missionName + '</span>' +
-          (s.demo ? '<span class="sc-demo">데모 예시</span>' : '') +
-          '<span class="sc-status">' + statusBadgeHtml(s.status) + '</span>' +
-        '</span>' +
-        '<span class="sc-mid">' +
-          '<span class="sc-score"><b>' + s.avgOverall + '</b><small>/100</small>' +
-            '<span class="sc-verdict ' + s.tone + '">' + s.verdict + '</span></span>' +
-          '<span class="sc-time">' + fmtMs(s.elapsedMs) + ' / ' + fmtClock(s.goalSec) + '</span>' +
-        '</span>' +
-        '<span class="sc-bot">' +
-          '<span class="sc-date">' + fmtDate(s.createdAt) + ' · ' + s.goalMin + '분</span>' +
-          '<span class="sc-pay"><span>' + (noPay ? '정산 없음' : '예상') + '</span>' +
-            '<b>' + (noPay ? '0원' : fmtWon(s.payout)) + '</b>' +
-            '<svg class="sc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>' +
+      return '<button type="button" class="sub-card" data-open-sub="' + s.id + '" aria-label="' + esc(s.missionName) + ' 제출 상세 보기">' +
+        '<span class="sc-thumb"><img src="' + missionImg(s) + '" alt="" width="1000" height="750" loading="lazy"></span>' +
+        '<span class="sc-main">' +
+          '<span class="sc-top">' +
+            '<b class="sc-name">' + esc(s.missionName) + '</b>' +
+            (s.demo ? '<span class="sc-demo">데모 예시</span>' : '') +
+            '<span class="sc-status">' + statusBadgeHtml(s.status) + '</span>' +
+          '</span>' +
+          '<span class="sc-mid">' +
+            '<span class="sc-score"><b>' + s.avgOverall + '</b><small>/100</small></span>' +
+            '<span class="sc-verdict ' + s.tone + '">' + esc(s.verdict) + '</span>' +
+            '<span class="sc-time">' + fmtMs(s.elapsedMs) + ' / ' + fmtClock(s.goalSec) + '</span>' +
+          '</span>' +
+          '<span class="sc-bot">' +
+            '<span class="sc-date">' + fmtDate(s.createdAt) + ' · ' + s.goalMin + '분</span>' +
+            '<span class="sc-pay"><span>' + (noPay ? '정산 없음' : '예상') + '</span>' +
+              '<b>' + (noPay ? '0원' : fmtWon(s.payout)) + '</b>' +
+              '<svg class="sc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>' +
+          '</span>' +
         '</span>' +
       '</button>';
     }).join('');
   }
 
   /* ---------------------------------------------------------------- 렌더: 수익 */
-  function isoDay(ts) {
-    const d = new Date(ts); d.setHours(0, 0, 0, 0);
-    return d.getTime();
-  }
-
   function renderWeekChart() {
     const labels = ['월', '화', '수', '목', '금', '토', '일'];
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -460,22 +495,22 @@
     const colW = (W - padL - padR) / 7;
     const barW = 16;
     let out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="이번 주 요일별 촬영 시간 막대 그래프">';
-    out += '<line x1="' + padL + '" y1="' + (base + 0.5) + '" x2="' + (W - padR) + '" y2="' + (base + 0.5) + '" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>';
-    out += '<line x1="' + padL + '" y1="' + (top + 0.5) + '" x2="' + (W - padR) + '" y2="' + (top + 0.5) + '" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="2 5"/>';
-    out += '<text x="' + padL + '" y="' + (top - 8) + '" font-size="9.5" fill="#636366">' + max + '분</text>';
+    out += '<line x1="' + padL + '" y1="' + (base + 0.5) + '" x2="' + (W - padR) + '" y2="' + (base + 0.5) + '" stroke="#DCD8D0" stroke-width="1"/>';
+    out += '<line x1="' + padL + '" y1="' + (top + 0.5) + '" x2="' + (W - padR) + '" y2="' + (top + 0.5) + '" stroke="#E5E2DB" stroke-width="1" stroke-dasharray="2 5"/>';
+    out += '<text x="' + padL + '" y="' + (top - 8) + '" font-size="9.5" fill="#6C7179">' + max + '분</text>';
     for (let i = 0; i < 7; i++) {
       const cx = padL + colW * i + colW / 2;
       const v = vals[i];
       const isToday = i === dow;
       const h = v > 0 ? Math.max(6, Math.round((v / max) * (base - top))) : 3;
       const y = base - h;
-      const fill = v === 0 ? 'rgba(255,255,255,0.10)' : (isToday ? '#F5F5F7' : 'rgba(245,245,247,0.42)');
+      const fill = v === 0 ? '#ECE9E3' : (isToday ? '#2C4A6B' : '#B4C4D4');
       const rx = Math.min(6, h / 2);
       out += '<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + y + '" width="' + barW + '" height="' + h + '" rx="' + rx.toFixed(1) + '" fill="' + fill + '"/>';
       if (v > 0) {
-        out += '<text x="' + cx.toFixed(1) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="10" font-weight="600" fill="' + (isToday ? '#F5F5F7' : 'rgba(245,245,247,0.55)') + '">' + v + '</text>';
+        out += '<text x="' + cx.toFixed(1) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + (isToday ? '#2C4A6B' : '#3D424A') + '">' + v + '</text>';
       }
-      out += '<text x="' + cx.toFixed(1) + '" y="' + (base + 18) + '" text-anchor="middle" font-size="10.5" font-weight="' + (isToday ? '650' : '500') + '" fill="' + (isToday ? '#F5F5F7' : '#8E8E93') + '">' + labels[i] + '</text>';
+      out += '<text x="' + cx.toFixed(1) + '" y="' + (base + 18) + '" text-anchor="middle" font-size="10.5" font-weight="' + (isToday ? '800' : '500') + '" fill="' + (isToday ? '#14161A' : '#6C7179') + '">' + labels[i] + '</text>';
     }
     out += '</svg>';
     $('weekChart').innerHTML = out;
@@ -518,12 +553,10 @@
     const savedBox = $('acctSaved');
     const editBtn = $('acctEditBtn');
     if (saved && form.hidden === true) {
-      // 저장된 상태 유지
       savedBox.hidden = false;
       editBtn.hidden = false;
       $('acctSavedText').textContent = saved.bank + ' ' + maskNumber(saved.number) + ' · ' + saved.holder;
     } else if (saved && form.hidden === false && document.activeElement && document.activeElement.closest && document.activeElement.closest('#acctForm')) {
-      // 편집 중
       savedBox.hidden = false;
       editBtn.hidden = true;
     } else if (saved) {
@@ -572,13 +605,13 @@
       const amt = (plus ? '+' : '−') + fmtWon(Math.abs(t.amount));
       return '<div class="tx-item" data-kind="' + t.kind + '">' +
         '<span class="tx-ico" aria-hidden="true">' + txIcon(t.kind) + '</span>' +
-        '<span class="tx-main"><b>' + t.title + '</b><span>' + (t.sub || fmtDate(t.at)) + '</span></span>' +
+        '<span class="tx-main"><b>' + esc(t.title) + '</b><span>' + esc(t.sub || fmtDate(t.at)) + '</span></span>' +
         '<span class="tx-amt ' + cls + '">' + amt + '</span>' +
       '</div>';
     }).join('');
   }
 
-  /* ---------------------------------------------------------------- 렌더: 내 정보 */
+  /* ---------------------------------------------------------------- 렌더: MY */
   function isStandalone() {
     try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
     catch (e) { return false; }
@@ -646,13 +679,82 @@
     if (isStandalone()) {
       instBadge.textContent = '설치됨'; instBadge.className = 'badge good';
       instBtn.hidden = true;
-      document.querySelector('.install-desc').textContent = '이미 홈 화면 앱처럼 열려 있어요. 주소창 없이 전체 화면으로 동작해요.';
+      const d = document.querySelector('.install-desc');
+      if (d) d.textContent = '이미 홈 화면 앱처럼 열려 있어요. 주소창 없이 전체 화면으로 동작해요.';
     } else if (state.deferredPrompt) {
       instBadge.textContent = '준비됨'; instBadge.className = 'badge idle';
       instBtn.hidden = false;
     } else {
       instBadge.textContent = '안내'; instBadge.className = 'badge idle';
       instBtn.hidden = true;
+    }
+
+    updateDevicePill();
+  }
+
+  /* ---------------------------------------------------------------- 온보딩 */
+  function renderOnboarding() {
+    const ob = $('onboarding');
+    const i = state.onboarding.index;
+    $('obTrack').style.transform = 'translateX(-' + (i * (100 / ONBOARD_SLIDES)) + '%)';
+    ob.dataset.step = String(i);
+    document.querySelectorAll('#obDots i').forEach((d, k) => d.classList.toggle('on', k === i));
+    $('obPrev').hidden = i === 0;
+    $('obNext').hidden = i === ONBOARD_SLIDES - 1;
+    $('obStart').hidden = i !== ONBOARD_SLIDES - 1;
+    const slides = document.querySelectorAll('#obTrack .ob-slide');
+    slides.forEach((s, k) => s.setAttribute('aria-hidden', k === i ? 'false' : 'true'));
+  }
+
+  function openOnboarding(opts) {
+    state.onboarding.open = true;
+    state.onboarding.index = 0;
+    state.onboarding.replay = !!(opts && opts.replay);
+    $('onboarding').hidden = false;
+    renderOnboarding();
+    try { $('onboarding').focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function goSlide(i) {
+    if (i < 0 || i >= ONBOARD_SLIDES) return;
+    state.onboarding.index = i;
+    renderOnboarding();
+  }
+
+  function finishOnboarding(fromStart) {
+    const replay = state.onboarding.replay;
+    state.onboarding.open = false;
+    state.onboarded = true;
+    lsSetRaw(KEY.onboarded, '1');
+    $('onboarding').hidden = true;
+    if (fromStart && !replay) {
+      switchTab('home');
+      toast('손일을 시작해요 · 오늘의 미션을 골라 보세요');
+    } else if (replay) {
+      switchTab(state.tab || 'profile');
+    }
+  }
+
+  /* ---------------------------------------------------------------- 가이드 (하는 방법) */
+  function openGuide(opts) {
+    const g = $('guideView');
+    g.hidden = false;
+    state.guideOpen = true;
+    const sc = $('guideScroll');
+    if (sc) sc.scrollTop = 0;
+    if (opts && opts.section) {
+      const target = $(opts.section);
+      if (target) setTimeout(() => { try { target.scrollIntoView({ block: 'start' }); } catch (e) {} }, 60);
+    }
+    try { $('guideBack').focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function closeGuide(opts) {
+    $('guideView').hidden = true;
+    state.guideOpen = false;
+    if (opts && opts.toCapture) {
+      switchTab('capture');
+      toast('촬영 화면으로 이동했어요');
     }
   }
 
@@ -717,21 +819,22 @@
     if (!m) return;
     const html =
       '<div class="sheet-tags">' +
-        '<span class="sheet-tag">' + m.cat + '</span>' +
+        '<span class="sheet-tag">' + esc(m.cat) + '</span>' +
         (m.hot ? '<span class="sheet-tag hot">고단가 · 시간당 ' + rateText(m.rate) + '</span>' : '<span class="sheet-tag">난이도 ' + m.diff + '</span>') +
         (m.hot ? '<span class="sheet-tag">난이도 ' + m.diff + '</span>' : '') +
       '</div>' +
-      '<p class="sheet-lead">' + m.sub + '</p>' +
+      '<figure class="guide-figure" style="margin-top:0"><img src="' + m.img + '" alt="' + esc(m.name) + ' 예시 이미지 (AI 생성)" width="1000" height="750"></figure>' +
+      '<p class="sheet-lead" style="margin-top:12px">' + esc(m.sub) + '</p>' +
       '<div class="meta-grid">' +
         '<div class="meta-cell"><span>목표 시간</span><b>' + m.min + '분</b></div>' +
         '<div class="meta-cell"><span>예상 정산</span><b>' + fmtWon(m.payout) + '</b></div>' +
         '<div class="meta-cell"><span>시간당 단가</span><b>' + rateText(m.rate) + '</b></div>' +
       '</div>' +
       '<div class="sheet-sec"><h3>승인 조건</h3><ul class="sheet-list">' +
-        m.checks.map((c) => '<li><span class="dot" aria-hidden="true"></span><span>' + c + '</span></li>').join('') +
+        m.checks.map((c) => '<li><span class="dot" aria-hidden="true"></span><span>' + esc(c) + '</span></li>').join('') +
       '</ul></div>' +
       '<div class="sheet-sec"><h3>반려 사유 TOP 3</h3><ul class="sheet-list">' +
-        m.rejects.map((r, i) => '<li><span class="num">' + (i + 1) + '</span><span>' + r + '</span></li>').join('') +
+        m.rejects.map((r, i) => '<li><span class="num">' + (i + 1) + '</span><span>' + esc(r) + '</span></li>').join('') +
       '</ul></div>' +
       '<div class="sheet-sec"><h3>개인정보 주의사항</h3><ul class="sheet-list">' +
         '<li><span class="dot" aria-hidden="true"></span><span>얼굴·신분증·집 주소·이름표가 화면에 담기지 않게 해 주세요.</span></li>' +
@@ -740,6 +843,7 @@
       '</ul></div>' +
       '<div class="sheet-actions">' +
         '<button type="button" class="btn-primary" id="sheetStartMission" data-mission="' + m.id + '">바로 촬영 시작</button>' +
+        '<button type="button" class="btn-ghost" id="sheetGuide">이 미션 촬영 가이드 보기</button>' +
         '<button type="button" class="btn-ghost" id="sheetClose2">닫기</button>' +
       '</div>';
     openSheet(m.name, html, 'mission');
@@ -761,16 +865,17 @@
     const html =
       '<div class="sheet-tags">' + statusBadgeHtml(s.status) +
         (s.demo ? '<span class="sheet-tag">데모 예시</span>' : '<span class="sheet-tag">내가 저장한 제출</span>') +
-        '<span class="sheet-tag">' + s.sensitivityLabel + '</span>' +
+        '<span class="sheet-tag">' + esc(s.sensitivityLabel) + '</span>' +
       '</div>' +
       '<div class="sub-detail-score">' +
         '<div class="big"><b>' + s.avgOverall + '</b><small>/100</small></div>' +
-        '<div class="sub-detail-side"><span class="verdict ' + s.tone + '">통과 예상 · ' + s.verdict + '</span>' +
-          '<p class="verdict-sub">' + s.note + '</p></div>' +
+        '<div class="sub-detail-side"><span class="verdict ' + s.tone + '">통과 예상 · ' + esc(s.verdict) + '</span>' +
+          '<p class="verdict-sub">' + esc(s.note) + '</p></div>' +
       '</div>' +
       '<div class="kv-box">' +
+        '<div class="kv-row"><span>미션</span><b>' + esc(s.missionName) + ' · ' + s.goalMin + '분</b></div>' +
         '<div class="kv-row"><span>촬영 시간</span><b>' + fmtMs(s.elapsedMs) + ' / 목표 ' + fmtClock(s.goalSec) + '</b></div>' +
-        '<div class="kv-row"><span>흔들림 감도</span><b>' + s.sensitivityLabel + '</b></div>' +
+        '<div class="kv-row"><span>흔들림 감도</span><b>' + esc(s.sensitivityLabel) + '</b></div>' +
         '<div class="kv-row"><span>제출 일시</span><b>' + fmtDateFull(s.createdAt) + '</b></div>' +
         '<div class="kv-row"><span>예상 정산액</span><b>' + (noPay ? '정산 없음' : fmtWon(s.payout) + ' · 목표 시간 기준') + '</b></div>' +
       '</div>' +
@@ -890,6 +995,7 @@
     lsSet(KEY.tx, []);
     lsSetRaw(KEY.milestone, '0');
     lsSetRaw(KEY.seeded, '1');
+    if (state.onboarded) lsSetRaw(KEY.onboarded, '1');
 
     $('acctForm').hidden = false;
     $('acctBank').value = '';
@@ -956,19 +1062,23 @@
   }
 
   /* ---------------------------------------------------------------- 탭 전환 */
+  const TABS = ['home', 'capture', 'submissions', 'earnings', 'profile'];
   function switchTab(tab) {
-    if (!$('tab-' + tab)) return;
+    if (TABS.indexOf(tab) === -1) return;
     state.tab = tab;
     $('app').dataset.tab = tab;
+    TABS.forEach((t) => {
+      const panel = $('tab-' + t);
+      if (panel) panel.classList.toggle('is-active', t === tab);
+    });
     document.querySelectorAll('#tabbar .tab').forEach((b) => {
       if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
     });
     const view = $('view');
     if (view) view.scrollTop = 0;
-    requestAnimationFrame(syncFilterMasks);
     if (tab === 'capture') applyMissionContext();
-    if (tab === 'missions') renderMissions();
+    if (tab === 'home') renderMissions();
     if (tab === 'submissions') renderSubmissions();
     if (tab === 'earnings') renderEarnings();
     if (tab === 'profile') renderProfile();
@@ -988,25 +1098,39 @@
 
   /* ---------------------------------------------------------------- 이벤트 */
   function bind() {
-    ['missionFilters', 'subFilters'].forEach((id) => {
-      const el = $(id);
-      if (el) el.addEventListener('scroll', syncFilterMasks, { passive: true });
-    });
-    window.addEventListener('resize', syncFilterMasks);
-
     document.addEventListener('click', (ev) => {
       const t = ev.target instanceof Element ? ev.target : null;
       if (!t) return;
 
+      // 탭 바
       const tabBtn = t.closest('#tabbar .tab');
       if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
 
+      // 온보딩
+      if (t.closest('#obNext')) { if (state.onboarding.index >= ONBOARD_SLIDES - 1) finishOnboarding(true); else goSlide(state.onboarding.index + 1); return; }
+      if (t.closest('#obPrev')) { goSlide(state.onboarding.index - 1); return; }
+      if (t.closest('#obSkip')) { finishOnboarding(true); return; }
+      if (t.closest('#obStart')) { finishOnboarding(true); return; }
+
+      // 가이드
+      if (t.closest('#homeGuideCard') || t.closest('[data-open-guide]')) { openGuide(); return; }
+      if (t.closest('#guideBack') || t.closest('#guideClose') || t.closest('#guideClose2')) { closeGuide(); return; }
+      if (t.closest('#guideStart')) { closeGuide({ toCapture: true }); return; }
+      const jump = t.closest('[data-guide-jump]');
+      if (jump) {
+        const el = $(jump.dataset.guideJump);
+        if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
+        return;
+      }
+
+      // 홈
       const pill = t.closest('#devicePill');
-      if (pill) { switchTab('profile'); const card = document.querySelector('.device-card'); if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center' }); return; }
-
-      const ctxBtn = t.closest('#captureMission');
-      if (ctxBtn) { switchTab('missions'); return; }
-
+      if (pill) {
+        switchTab('profile');
+        const card = document.querySelector('.device-card');
+        if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center' });
+        return;
+      }
       const fMission = t.closest('#missionFilters .chip-btn');
       if (fMission) { state.missionFilter = fMission.dataset.filter; renderMissions(); return; }
 
@@ -1019,15 +1143,18 @@
       const openM = t.closest('[data-open-mission]');
       if (openM) { openMissionSheet(openM.dataset.openMission); return; }
 
-      const fSub = t.closest('#subSummary .stat, #subFilters .chip-btn');
-      if (fSub) { state.subFilter = fSub.dataset.filter; renderSubmissions(); return; }
+      // 촬영
+      if (t.closest('#captureMission')) { switchTab('home'); return; }
 
+      // 제출
+      const fSub = t.closest('#subSummary .stat');
+      if (fSub) { state.subFilter = fSub.dataset.filter; renderSubmissions(); return; }
       const openS = t.closest('[data-open-sub]');
       if (openS) { openSubmissionSheet(openS.dataset.openSub); return; }
 
+      // 시트
       if (t.closest('#sheetClose') || t.closest('#sheetClose2')) { closeSheet(); return; }
       if (t.closest('#sheetOverlay') && !t.closest('#sheet')) { closeSheet(); return; }
-
       const sm = t.closest('#sheetStartMission');
       if (sm) {
         const m = MISSIONS.find((x) => x.id === sm.dataset.mission);
@@ -1035,6 +1162,7 @@
         if (m) { selectMission(m.id, { silent: true }); switchTab('capture'); toast(m.name + ' · 목표 ' + m.min + '분 · 촬영 준비 완료'); }
         return;
       }
+      if (t.closest('#sheetGuide')) { closeSheet(); openGuide(); return; }
       const ap = t.closest('#sheetApprove');
       if (ap) { approveSubmission(ap.dataset.sub); return; }
       const del = t.closest('#sheetDelete');
@@ -1047,6 +1175,9 @@
         });
         return;
       }
+
+      // MY
+      if (t.closest('#replayOnboardingBtn')) { openOnboarding({ replay: true }); return; }
 
       const chk = t.closest('[data-check]');
       if (chk) {
@@ -1085,7 +1216,7 @@
       if (t.closest('#restoreSamplesBtn')) {
         const btn = $('restoreSamplesBtn');
         twoStep(btn, {
-          labelEl: () => btn.querySelector('.tool-main b'),
+          labelEl: () => btn.querySelector('.row-main b'),
           armedText: () => '한 번 더 누르면 샘플 데이터를 복원해요',
           normalText: () => '샘플 데이터 복원',
           toast: '한 번 더 누르면 샘플 데이터를 복원해요',
@@ -1096,7 +1227,7 @@
       if (t.closest('#resetAllBtn')) {
         const btn = $('resetAllBtn');
         twoStep(btn, {
-          labelEl: () => btn.querySelector('.tool-main b'),
+          labelEl: () => btn.querySelector('.row-main b'),
           armedText: () => '한 번 더 누르면 전체 초기화',
           normalText: () => '전체 초기화',
           toast: '한 번 더 누르면 모든 데이터를 지워요',
@@ -1127,6 +1258,33 @@
       toast('기기를 ' + (DEVICES.find((d) => d.id === state.deviceId) || {}).name + '(으)로 바꿨어요');
     });
 
+    // 온보딩 좌우 스와이프
+    const vp = $('onboarding').querySelector('.ob-viewport');
+    let touchX = null, touchY = null;
+    vp.addEventListener('touchstart', (e) => {
+      if (!e.touches || !e.touches.length) return;
+      touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+    }, { passive: true });
+    vp.addEventListener('touchend', (e) => {
+      if (touchX == null || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      const dy = e.changedTouches[0].clientY - touchY;
+      touchX = null; touchY = null;
+      if (Math.abs(dx) < 44 || Math.abs(dy) > Math.abs(dx)) return;
+      if (dx < 0) goSlide(state.onboarding.index + 1);
+      else goSlide(state.onboarding.index - 1);
+    }, { passive: true });
+
+    document.addEventListener('keydown', (ev) => {
+      if (state.onboarding.open) {
+        if (ev.key === 'ArrowRight') goSlide(state.onboarding.index + 1);
+        else if (ev.key === 'ArrowLeft') goSlide(state.onboarding.index - 1);
+        else if (ev.key === 'Escape') finishOnboarding(true);
+      } else if (state.guideOpen && ev.key === 'Escape') {
+        closeGuide();
+      }
+    });
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       state.deferredPrompt = e;
@@ -1136,12 +1294,6 @@
       state.deferredPrompt = null;
       renderProfile();
       toast('홈 화면에 추가됐어요');
-    });
-  }
-
-  function syncFilterMasks() {
-    document.querySelectorAll('.filter-row').forEach((row) => {
-      row.classList.toggle('at-end', row.scrollLeft + row.clientWidth >= row.scrollWidth - 2);
     });
   }
 
@@ -1175,9 +1327,11 @@
         }
       });
     }
+    updateHomeDate();
     applyMissionContext();
     renderAll();
-    switchTab('missions');
+    switchTab('home');
+    if (!state.onboarded) openOnboarding();
     registerSW();
     window.addEventListener('load', registerSW);
   }
@@ -1196,7 +1350,12 @@
     approveSubmission: approveSubmission,
     handleSavedReport: handleSavedReport,
     restoreSamples: restoreSamples,
-    resetAll: resetAll
+    resetAll: resetAll,
+    openOnboarding: openOnboarding,
+    goSlide: goSlide,
+    finishOnboarding: finishOnboarding,
+    openGuide: openGuide,
+    closeGuide: closeGuide
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
